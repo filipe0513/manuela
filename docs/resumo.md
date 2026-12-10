@@ -110,6 +110,13 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 
 ---
 
+## 7b. E-mail e banco (decisões de 10/12/2026)
+
+- DECIDIDO: banco de dados no **Supabase** (plano gratuito; atenção à pausa por inatividade) e e-mail pelo **Resend**.
+- DECIDIDO: comprar um **domínio barato só para o remetente de e-mail** (verificado no Resend). O site e o QR continuam em `manuela-zeta.vercel.app`. Sem domínio verificado, o Resend só envia para o e-mail da própria conta.
+- DECIDIDO: no quiz, **e-mail opcional** (só para receber o ranking a cada conquista) e nome livre, ex.: "tio Fulano". Quem não deixa e-mail vê o ranking no site.
+- Segredos (`DATABASE_URL`, `RESEND_API_KEY`) só em variáveis de ambiente (Vercel e `.env.local`), nunca no git.
+
 ## 8b. Arte da tag (10/12/2026)
 
 - DECIDIDO: tag **amarrada** (com furo) e texto final: *"Painho resolveu colocar meus melhores momentos aqui e a senha é meu aniversário. Obrigada pela visita! Manuela"*. O gancho da Lara e a charada anterior saíram.

@@ -1,0 +1,172 @@
+# Lembrancinha da Manuela: resumo para continuar o projeto
+
+> Documento de passagem entre conversas. Ele separa o que já foi **DECIDIDO** pelo Filipe, o que é **PROPOSTA** do Claude ainda não confirmada e o que está **PENDENTE**.
+> Data: 09/12/2026. Nascimento previsto para dezembro de 2026, com **menos de 1 semana** de prazo.
+
+---
+
+## 1. Contexto
+
+- Filipe trabalha como dev frontend e lidera um time. A primeira filha é a **Lara**, e a segunda, a **Manuela**, está para nascer.
+- Na gravidez da Lara, ele fez uma **cerveja caseira** de lembrancinha para as visitas da maternidade. As iniciais dos ingredientes formavam **L-A-R-A**, uma amiga criou o rótulo e ele escreveu o texto.
+- Hoje o contexto dele é engenharia de software, não mais cerveja. A ideia é repetir o gesto em versão tech: um site acessado por QR code.
+
+## 2. Conceito geral (DECIDIDO)
+
+Uma **tag com QR code presa nos docinhos** da maternidade leva a um **site responsivo** com:
+
+1. **A história da Manuela, mês a mês**, de abril (a descoberta) até dezembro (o nascimento), com rolagem e conteúdo que vai surgindo na tela.
+2. **No fim, a seção de palpites** baseada no acróstico M-A-N-U-E-L-A.
+3. **Um recado em vídeo** para a Manuela abrir no futuro. **Cada visita escolhe a idade** em que ela vai assistir.
+
+Princípio central: a lembrancinha **inverte o sentido do presente**. Na LARA, o presente ia para as visitas. Aqui, as visitas deixam algo para a Manuela.
+
+Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, alinhada ao **projeto do quarto** dela.
+
+---
+
+## 3. História mês a mês (DECIDIDO)
+
+- **9 seções**: abril, maio, junho, julho, agosto, setembro, outubro, novembro e dezembro.
+- Cada seção aceita **várias fotos e vários textos**, em quantidade e ordem livres.
+- Ficar longo **não é problema**. Na visão do Filipe, quem não ler na hora fica curioso e volta depois.
+- Dezembro termina com o nascimento e emenda nos palpites.
+
+**PROPOSTA:**
+- Conteúdo separado do código e **fora do repo**, que é público (ver seção 7). Ele fica organizado em blocos do tipo `foto` e `texto` por mês:
+  - o Filipe mantém uma pasta local `content/`, ignorada pelo git, com um `historia.json` e as fotos;
+  - um script (`content:sync`) comprime as fotos e sobe tudo para o storage privado e o banco;
+  - o painel admin permite **adicionar um bloco pelo celular**, para a foto e a frase do nascimento entrarem sem computador.
+- As fotos são servidas só para quem passou pela senha (rota que confere o cookie, ou URL assinada de curta duração). Nunca por URL pública.
+- Antes do parto, dezembro mostra algo como "estamos chegando…".
+- Um botão discreto e fixo "ir para os palpites ↓" para quem estiver com pressa.
+- Fotos comprimidas, para carregar bem no 4G da maternidade.
+- Animações de rolagem em CSS nativo (scroll-driven animations), com alternativa via IntersectionObserver. Para quem ativou "reduzir movimento" no celular, tudo aparece sem animação.
+
+---
+
+## 4. Palpites: acróstico MANUELA (PROPOSTA aceita na direção, texto ainda ajustável)
+
+Critério do Filipe: **perguntas leves**, que não gerem constrangimento nem pressão. Nada de profissão, aparência ou desempenho. "Com quem vai parecer" ficou de fora para não criar climão entre as famílias.
+
+| Letra | Tema | Pergunta |
+|---|---|---|
+| **M** | Música | Qual vai ser a primeira música que ela vai pedir para repetir mil vezes? |
+| **A** | Apelido | Manu, Nuela, Lelê… qual vai pegar? |
+| **N** | Nhac | Qual vai ser a primeira comida que ela vai amar? |
+| **U** | Ursinho | Qual vai ser a "naninha": paninho, pelúcia, chupeta…? |
+| **E** | Estreia | Qual vai ser a primeira palavra? ("Lara" entra como opção) |
+| **L** | Lara | O que a irmã mais velha vai ensinar para ela primeiro? |
+| **A** | Aniversário | Qual vai ser o tema da festa de 1 ano? |
+
+- Todos os palpites se resolvem **até o 1º aniversário**, o que dá um motivo natural para mandar o "resultado do bolão".
+- A Lara aparece duas vezes, de propósito, para incluir a filha mais velha.
+- **PROPOSTA:** respostas de **múltipla escolha com "outro" opcional**, para a apuração automática funcionar. Com texto livre, a conferência teria que ser manual.
+- **PENDENTE:** Claude escreve 4 ou 5 alternativas por letra, e o Filipe corta e ajusta.
+
+## 5. Recado em vídeo (DECIDIDO + PROPOSTA)
+
+- DECIDIDO: cada visita escolhe a idade da Manuela para a entrega.
+- PROPOSTA:
+  - limite de **60 segundos**;
+  - passo **opcional** depois dos palpites, para não competir com eles;
+  - upload direto do celular para o storage, porque as funções da Vercel não aceitam vídeos grandes passando por elas;
+  - botão **"exportar tudo"** no painel admin, para o Filipe guardar os vídeos no próprio drive. Nenhum host garante 15 anos ou mais.
+- A entrega futura é feita pelos pais. E-mail agendado não funciona para prazos de anos.
+
+---
+
+## 6. Senha de acesso (DECIDIDO + PROPOSTA)
+
+- DECIDIDO:
+  - senha **curta, de 4 dígitos**, com a **data de nascimento (dia e mês)**;
+  - indexação no Google bloqueada (noindex);
+  - a senha precisa ser **parametrizável sem depender do Filipe**.
+- Conflito resolvido: as tags são impressas **antes** do parto, então a data não pode ir impressa. A solução é uma **charada na tag**: *"Conheça minha história. A senha é o dia e o mês em que eu nasci."* Quem está na maternidade sabe a resposta.
+- PROPOSTA:
+  - a senha fica **no banco** e é editável no **painel admin pelo celular**, sem redeploy. Assim o Filipe ou a esposa trocam no dia do parto. O Claude não tem acesso à Vercel do Filipe e não consegue trocar variáveis de ambiente;
+  - a senha é conferida **no servidor**, sem aparecer no código da página, e um cookie evita que a pessoa tenha que digitar de novo;
+  - até o parto, fica uma senha provisória escolhida pelo Filipe;
+  - limite assumido: são só 366 combinações possíveis. É uma **cortina, não um cadeado**, e isso é aceitável para o caso.
+
+---
+
+## 7. Arquitetura técnica
+
+- **DECIDIDO:**
+  - hospedagem na **Vercel**;
+  - e-mails pelo **Resend**;
+  - código no **GitHub do Filipe**, repo [`filipe0513/manuela`](https://github.com/filipe0513/manuela), **público** (decidido em 10/12/2026);
+  - como o repo é público, **nada de conteúdo pessoal vai para o git**: fotos, textos da história, senhas e chaves ficam no banco, no storage e nas variáveis de ambiente;
+  - **o Claude desenvolve**, com ajuda do Filipe.
+- **PROPOSTA:**
+  - **Next.js** na Vercel;
+  - **Postgres (Neon)** para participantes, palpites, recados e configuração, incluindo a senha;
+  - storage de vídeo no **Cloudflare R2 ou no Vercel Blob**, com upload direto do cliente;
+  - **e-mails:** confirmação dos palpites logo depois do envio, e um e-mail para todos quando o Filipe marcar no painel a resposta real de uma letra, com o mini ranking de quem acertou e quem errou;
+  - **painel admin** com senha, onde o Filipe marca as respostas reais, troca a senha do site e vê e exporta os recados;
+  - **LGPD:** checkbox de consentimento, porque o site coleta e-mail e vídeo de terceiros.
+- [Hipótese ainda não verificada] O plano gratuito do Resend deve atender de 50 a 100 visitas. Confirmar antes do deploy.
+- O Filipe cria as contas (Vercel, Neon, Resend e R2) e faz o deploy. O Claude não tem acesso a elas.
+
+## 8. Tag física (DECIDIDO + PROPOSTA)
+
+- DECIDIDO: tag presa nos **docinhos**, com o QR code.
+- PROPOSTA:
+  - tag com cerca de **5×5 cm**;
+  - QR com **no mínimo 2×2 cm**;
+  - **URL curta escrita por extenso** embaixo do QR, porque o docinho é comido e a tag pode ir para o lixo;
+  - a charada da senha impressa na tag;
+  - texto de gancho sugerido: *"A Lara tinha receita de cerveja. A Manuela tem receita de palpites."*
+
+---
+
+## 9. Próximo passo: identidade visual (key visual), em andamento
+
+O Filipe quer fechar a identidade visual **antes** do código, alinhada ao **projeto do quarto da Manuela**.
+
+Processo proposto, **com prazo de 1 dia** para não atrasar a gráfica:
+
+1. O Filipe manda **fotos do quarto**, mesmo inacabado, o projeto ou moodboard (se existir), tecidos, papel de parede e objetos marcantes.
+2. O Claude extrai:
+   - a **paleta** com cores exatas;
+   - **2 fontes**, uma expressiva para o nome e os meses e uma limpa para os textos;
+   - um **elemento gráfico recorrente** vindo do quarto;
+   - o **tom de voz** das frases.
+3. O Claude apresenta **2 ou 3 direções** lado a lado, aplicadas nas peças reais:
+   - tag de 5×5 cm;
+   - abertura do site;
+   - bloco de mês;
+   - tela de palpite.
+4. O Filipe escolhe ou mistura, e tudo vira **design tokens** usados direto no código. Tag e site ficam idênticos.
+
+**Perguntas em aberto para esta etapa:**
+- A **amiga que fez o rótulo da LARA** entra de novo, por exemplo fazendo o lettering do nome "Manuela"? Isso daria continuidade com a primeira filha, mas depende da agenda dela. Sem ela, a solução é tipográfica.
+- Algo **precisa** aparecer, como um desenho da Lara ou um objeto do quarto?
+
+---
+
+## 10. Pendências gerais
+
+- [ ] Fotos e projeto do quarto, para a identidade visual.
+- [ ] Decidir se a amiga participa.
+- [ ] **Domínio:** o Filipe ainda vai comprar. Não é bloqueio agora, mas **precisa estar definido no dia de mandar a tag para a gráfica**.
+- [ ] Fotos e frases da história separadas por mês, de abril a dezembro (pode vir bagunçado, o Claude organiza).
+- [ ] Senha provisória para testes.
+- [ ] Revisar as alternativas dos palpites, depois que o Claude escrever.
+- [x] Repositório no GitHub: `filipe0513/manuela` (público).
+- [ ] Contas na Vercel, no Neon, no Resend e no storage de vídeo.
+
+## 11. Cronograma (PROPOSTA)
+
+1. **Dia 1:** identidade visual fechada, arte da tag e domínio comprado.
+2. **Dia 2:** tags na gráfica e página provisória ("em breve") no domínio, para o QR já funcionar.
+3. **Dias 2 a 4:** desenvolvimento do site, palpites, vídeo, e-mails e painel admin. O Filipe testa no celular.
+4. **Dia 5:** folga para imprevistos, como o parto chegar antes.
+
+**Caminho crítico:** domínio + identidade visual → tag → gráfica. O app pode ser desenvolvido em paralelo.
+
+## 12. Estimativas de consumo informadas ao Filipe (ainda não confirmadas por ele)
+
+- Direções de identidade visual: entre 30 e 50 mil tokens.
+- App completo (história, palpites, vídeo, e-mails e painel admin): entre 130 e 200 mil tokens.

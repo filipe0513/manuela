@@ -2,12 +2,16 @@
 
 import { useActionState } from "react";
 import { entrar, type EstadoEntrada } from "@/app/actions";
+import { Bolota, Cogumelo, Ramo } from "./Ilustracoes";
 
 export function Entrada() {
   const [estado, acao, enviando] = useActionState<EstadoEntrada, FormData>(entrar, { erro: null });
 
   return (
     <main className="entrada">
+      <Ramo className="d-ramo-esq" />
+      <Cogumelo className="d-cogu-dir" />
+      <Bolota className="d-bolota" />
       <p className="entrada__selo">Manuela</p>
       <h1 className="entrada__titulo">Conheça minha história</h1>
       <p className="entrada__dica">A senha é o dia e o mês em que eu nasci.</p>

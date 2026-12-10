@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Fluxo de git
+
+- Trabalho e commits na branch `dev`. Nunca commitar direto na `main`.
+- A `main` é produção: cada merge nela vira deploy na Vercel (`manuela-zeta.vercel.app`).
+- Cada push na `dev` gera um preview na Vercel. Para publicar, abrir PR de `dev` para `main`.

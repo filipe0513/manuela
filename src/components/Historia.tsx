@@ -54,6 +54,11 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
         </p>
       </section>
 
+      <footer className="fecho">
+        <p className="fecho__obrigada" data-reveal>Obrigada pela visita!</p>
+        <p className="fecho__nome" data-reveal>Manuela</p>
+      </footer>
+
       <a href="#palpites" className="ir-palpites" data-ir-palpites>
         ir para os palpites ↓
       </a>

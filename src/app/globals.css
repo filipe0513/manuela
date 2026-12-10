@@ -84,15 +84,9 @@ img {
   color: var(--cor-destaque);
 }
 
-.entrada__titulo {
-  margin: 0;
-  font-family: var(--fonte-titulo);
-  font-weight: 400;
-  font-size: 1.75rem;
-}
-
 .entrada__dica {
   margin: 0;
+  max-width: 22rem;
   color: var(--cor-texto-suave);
 }
 
@@ -368,4 +362,30 @@ img {
   left: 2%;
   top: 2rem;
   transform: rotate(-14deg);
+}
+
+/* ---------- Fecho (mesmo texto da tag) ---------- */
+.fecho {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: clamp(4rem, 14vw, 6rem) var(--espaco) clamp(5rem, 16vw, 7rem);
+  text-align: center;
+}
+
+.fecho p {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+}
+
+.fecho__obrigada {
+  font-size: 1.25rem;
+}
+
+.fecho__nome {
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  line-height: 1.1;
+  color: var(--cor-destaque);
 }

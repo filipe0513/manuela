@@ -954,3 +954,51 @@ img {
   color: var(--cor-destaque-escuro);
   border: 2px solid var(--cor-destaque-escuro);
 }
+
+/* Escolha do tipo de momento (só foto / só texto / foto e texto) */
+.form-momento__tipo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.form-momento__opcao {
+  position: relative;
+  cursor: pointer;
+}
+
+.form-momento__opcao input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.form-momento__opcao span {
+  display: grid;
+  place-content: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.3rem;
+  border: 2px solid var(--cor-folha);
+  border-radius: 0.75rem;
+  background: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.form-momento__opcao input:checked + span {
+  background: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  color: #fff;
+}
+
+.form-momento__opcao input:focus-visible + span {
+  outline: 3px solid var(--cor-destaque-escuro);
+  outline-offset: 3px;
+}

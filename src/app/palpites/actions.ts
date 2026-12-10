@@ -44,7 +44,14 @@ export async function enviarPalpites(dados: EnvioPalpites): Promise<ResultadoEnv
   const envio = validar(dados);
   if (typeof envio === "string") return { ok: false, erro: envio };
 
-  const resultado = await salvarEnvio(envio);
+  let resultado: Awaited<ReturnType<typeof salvarEnvio>>;
+  try {
+    resultado = await salvarEnvio(envio);
+  } catch (erro) {
+    // Banco fora do ar, tabela ausente etc. Registra o motivo (sem dados da pessoa) e avisa com jeito.
+    console.error("[palpites] falha ao guardar:", erro instanceof Error ? erro.message : "erro desconhecido");
+    return { ok: false, erro: "Não consegui guardar seus palpites agora. Tente de novo em instantes." };
+  }
   if (resultado === "duplicado") return { ok: false, erro: "Esse e-mail já mandou palpites. Cada pessoa palpita uma vez." };
 
   // O palpite já está guardado. A confirmação é um extra: se o e-mail falhar, o envio continua valendo.

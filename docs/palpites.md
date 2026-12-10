@@ -25,18 +25,18 @@ Pontos para olhar:
 
 ## Fluxo proposto (PROPOSTA)
 
-1. **Quem é você:** nome e e-mail (o e-mail serve para confirmação e para o resultado). Checkbox de consentimento (LGPD).
+1. **Quem é você:** "Como eu te chamo?" (texto livre, placeholder "tio Fulano") e e-mail **opcional**, só para receber o ranking a cada conquista. Checkbox de consentimento (LGPD).
 2. **7 telas, uma pergunta por vez**, com as alternativas como botões grandes (bom no celular). No topo, as letras M-A-N-U-E-L-A acendendo conforme a pessoa avança.
 3. **Resumo e envio:** a pessoa revisa os 7 palpites e envia. Chega um e-mail com o que ela escolheu.
 4. **Recado em vídeo (opcional):** passo depois do envio, com a idade escolhida pela visita.
-5. **Regras:** uma resposta por e-mail. Depois de enviar, não edita (evita "trocar o palpite depois que a resposta apareceu").
+5. **Regras:** com e-mail, uma resposta por e-mail. Sem e-mail não há como barrar repetição. Depois de enviar, não edita (evita "trocar o palpite depois que a resposta apareceu").
 
 ## Apuração (PROPOSTA)
 
 - No painel admin, você marca a resposta real de cada letra **quando ela acontecer**, escolhendo uma alternativa ou digitando outra.
 - Cada acerto vale 1 ponto. Quem respondeu "Outro…" só pontua se o texto bater com a resposta real (você pode marcar manualmente quem acertou).
 - Ao marcar uma letra, sai um e-mail para todos com o mini ranking daquela letra e o acumulado.
-- O ranking mostra só o **primeiro nome**, para reduzir exposição. O consentimento deixa isso claro.
+- O ranking mostra o **nome como a pessoa escreveu** ("tio Fulano"). O consentimento deixa isso claro. Quem não deixou e-mail vê o ranking no próprio site.
 
 ## Decisões que preciso de você
 
@@ -44,4 +44,4 @@ Pontos para olhar:
 2. Mostrar o ranking com nomes (primeiro nome) ou só "você acertou X de 7"?
 3. Pode editar o palpite depois de enviar, ou fica fechado?
 4. Tem prêmio ou é só brincadeira? (muda o tom do texto da tela)
-5. O e-mail é obrigatório? Sem ele não dá para mandar o resultado.
+5. ~~E-mail obrigatório?~~ **Decidido: opcional**, com hint explicando o ganho.

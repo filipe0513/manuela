@@ -13,8 +13,9 @@ function validar(dados: unknown): EnvioPalpites | string {
 
   const nome = String(d.nome ?? "").trim().slice(0, 80);
   const email = String(d.email ?? "").trim().toLowerCase().slice(0, 120);
-  if (nome.length < 2) return "Conta seu nome para a gente saber quem palpitou.";
-  if (!EMAIL.test(email)) return "Esse e-mail não parece certo.";
+  if (nome.length < 2) return "Como eu te chamo? Escreva seu nome para eu saber quem palpitou.";
+  // O e-mail é opcional: só serve para avisar do ranking. Se vier, tem que ser válido.
+  if (email && !EMAIL.test(email)) return "Esse e-mail não parece certo. Pode deixar em branco, se preferir.";
   if (d.consentimento !== true) return "Preciso do seu OK para guardar seus dados.";
 
   const respostas: EnvioPalpites["respostas"] = {};

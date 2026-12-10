@@ -28,7 +28,8 @@ export async function salvarEnvio(envio: EnvioPalpites): Promise<"ok" | "duplica
     if ((erro as NodeJS.ErrnoException).code !== "ENOENT") throw erro;
   }
 
-  if (existentes.some((e) => e.email === envio.email)) return "duplicado";
+  // Sem e-mail não há como reconhecer a mesma pessoa; só barramos repetição quando há e-mail.
+  if (envio.email && existentes.some((e) => e.email === envio.email)) return "duplicado";
 
   existentes.push({ ...envio, criadoEm: new Date().toISOString() });
   await mkdir(path.dirname(ARQUIVO), { recursive: true });

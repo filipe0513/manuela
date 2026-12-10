@@ -35,8 +35,10 @@ export function Palpites() {
   function avancar() {
     setErro(null);
     if (etapa === 0) {
-      if (nome.trim().length < 2) return setErro("Conta seu nome para a gente saber quem palpitou.");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setErro("Esse e-mail não parece certo.");
+      if (nome.trim().length < 2) return setErro("Como eu te chamo? Escreva seu nome para eu saber quem palpitou.");
+      if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+        return setErro("Esse e-mail não parece certo. Pode deixar em branco, se preferir.");
+      }
       if (!consentimento) return setErro("Preciso do seu OK para guardar seus dados.");
     } else if (pergunta && !respondida(pergunta.id)) {
       return setErro("Escolha uma opção para continuar.");
@@ -76,32 +78,46 @@ export function Palpites() {
       {etapa === 0 && (
         <form
           className="quiz__passo"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             avancar();
           }}
         >
-          <h3 className="quiz__titulo">Faz um palpite sobre mim?</h3>
-          <p className="quiz__texto">São 7 perguntas rápidas. Quando cada coisa acontecer, eu aviso quem acertou.</p>
+          <h3 className="quiz__titulo">Quer palpitar sobre mim?</h3>
+          <p className="quiz__texto">
+            São só 7 perguntinhas. Conforme eu for crescendo, a gente descobre quem acertou!
+          </p>
           <label className="campo">
-            <span>Seu nome</span>
-            <input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" maxLength={80} />
+            <span>Como eu te chamo?</span>
+            <input
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              placeholder="tio Fulano"
+              autoComplete="name"
+              maxLength={80}
+            />
           </label>
           <label className="campo">
-            <span>Seu e-mail</span>
+            <span>Seu e-mail (opcional)</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               maxLength={120}
+              aria-describedby="dica-email"
             />
+            <small id="dica-email">
+              Deixe se quiser receber o ranking por e-mail a cada conquista que eu alcançar. Sem e-mail, o palpite vale
+              do mesmo jeito.
+            </small>
           </label>
           <label className="consentimento">
             <input type="checkbox" checked={consentimento} onChange={(e) => setConsentimento(e.target.checked)} />
             <span>
-              Pode guardar meu nome, e-mail e palpites e me avisar por e-mail sobre os resultados. Meu primeiro nome pode
-              aparecer no ranking.
+              Pode guardar meu nome e meus palpites (e meu e-mail, se eu deixei) para a brincadeira. O nome que escrevi
+              pode aparecer no ranking.
             </span>
           </label>
           <Rodape erro={erro} />
@@ -188,7 +204,12 @@ export function Palpites() {
       {etapa === ENVIADO && (
         <div className="quiz__passo quiz__passo--fim">
           <h3 className="quiz__titulo">Palpites enviados!</h3>
-          <p className="quiz__texto">Obrigada, {nome.trim().split(" ")[0]}. Quando cada coisa acontecer, eu aviso por e-mail.</p>
+          <p className="quiz__texto">
+            Obrigada, {nome.trim()}!{" "}
+            {email.trim()
+              ? "Quando cada conquista chegar, eu te aviso por e-mail com o ranking."
+              : "Seu palpite está guardado. Volte mais pra frente para ver quem acertou."}
+          </p>
         </div>
       )}
     </div>

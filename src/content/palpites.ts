@@ -78,7 +78,9 @@ export const PERGUNTAS: Pergunta[] = [
 export type Resposta = { escolha: string; outro?: string };
 
 export type EnvioPalpites = {
+  /** Como a pessoa quer ser chamada (ex.: "tio Fulano"). Aparece no ranking. */
   nome: string;
+  /** Opcional: só para avisar do ranking. String vazia = não informado. */
   email: string;
   consentimento: boolean;
   respostas: Record<string, Resposta>;

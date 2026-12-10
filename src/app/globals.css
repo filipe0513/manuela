@@ -607,3 +607,9 @@ img {
   text-decoration: underline;
   cursor: pointer;
 }
+
+.campo small {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--cor-texto-suave);
+}

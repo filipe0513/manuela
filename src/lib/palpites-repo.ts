@@ -2,7 +2,7 @@ import "server-only";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type postgres from "postgres";
-import type { EnvioPalpites } from "@/content/palpites";
+import type { EnvioPalpites, Resposta } from "@/content/palpites";
 import { bancoConfigurado, db } from "./db";
 
 export type EnvioSalvo = EnvioPalpites & { criadoEm: string };
@@ -58,4 +58,36 @@ async function salvarEmArquivo(envio: EnvioPalpites): Promise<"ok" | "duplicado"
   await mkdir(path.dirname(ARQUIVO), { recursive: true });
   await writeFile(ARQUIVO, JSON.stringify(existentes, null, 2));
   return "ok";
+}
+
+/** As respostas de todo mundo que já palpitou (sem nomes nem e-mails: só o que a apuração precisa). */
+export async function listarRespostas(): Promise<Array<Record<string, Resposta>>> {
+  if (bancoConfigurado()) {
+    const linhas = await db()<{ respostas: Record<string, Resposta> }[]>`select respostas from palpites_envios`;
+    return linhas.map((l) => l.respostas);
+  }
+  if (process.env.NODE_ENV === "production") throw new Error("Armazenamento de palpites não configurado");
+  try {
+    const todos = JSON.parse(await readFile(ARQUIVO, "utf8")) as EnvioSalvo[];
+    return todos.map((e) => e.respostas);
+  } catch (erro) {
+    if ((erro as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw erro;
+  }
+}
+
+/** Esse e-mail já mandou palpites? (A comparação ignora maiúsculas, como o índice único do banco.) */
+export async function emailJaPalpitou(email: string): Promise<boolean> {
+  if (bancoConfigurado()) {
+    const linhas = await db()`select 1 from palpites_envios where lower(email) = lower(${email}) limit 1`;
+    return linhas.length > 0;
+  }
+  if (process.env.NODE_ENV === "production") throw new Error("Armazenamento de palpites não configurado");
+  try {
+    const todos = JSON.parse(await readFile(ARQUIVO, "utf8")) as EnvioSalvo[];
+    return todos.some((e) => e.email.toLowerCase() === email.toLowerCase());
+  } catch (erro) {
+    if ((erro as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw erro;
+  }
 }

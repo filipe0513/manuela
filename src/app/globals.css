@@ -1002,3 +1002,154 @@ img {
   outline: 3px solid var(--cor-destaque-escuro);
   outline-offset: 3px;
 }
+
+/* ---------- Apuração dos palpites (depois de enviar) ---------- */
+.apuracao {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--cor-fundo);
+}
+
+.apuracao > .quiz__titulo,
+.apuracao > .quiz__texto {
+  text-align: center;
+}
+
+.apuracao__pergunta {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cor-fundo-alt);
+}
+
+.apuracao__titulo {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.apuracao__letra {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  background: var(--cor-rosa);
+  color: var(--cor-destaque);
+  font-size: 1rem;
+}
+
+.apuracao__lista {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apuracao__opcao {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 2px solid transparent;
+  border-radius: 0.75rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.apuracao__opcao[data-minha] {
+  border-color: var(--cor-destaque);
+  background: #fff;
+  font-weight: 700;
+}
+
+.apuracao__voce {
+  color: var(--cor-destaque);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.apuracao__valor {
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto-suave);
+}
+
+.apuracao__opcao[data-minha] .apuracao__valor {
+  color: var(--cor-destaque);
+}
+
+.apuracao__barra {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--cor-fundo-alt);
+  overflow: hidden;
+}
+
+.apuracao__barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-folha);
+}
+
+.apuracao__opcao[data-minha] .apuracao__barra > span {
+  background: var(--cor-destaque);
+}
+
+/* ---------- Página /apuracao ---------- */
+.apuracao-pagina {
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(2.5rem, 10vw, 4rem) var(--espaco) 4rem;
+  background: var(--cor-rosa);
+}
+
+.apuracao-pagina > * {
+  width: 100%;
+  max-width: var(--largura-texto);
+}
+
+.apuracao-pagina__nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  line-height: 1;
+  color: var(--cor-destaque);
+  text-align: center;
+}
+
+.apuracao-pagina__voltar {
+  justify-self: center;
+  color: var(--cor-texto);
+  text-align: center;
+}
+
+.apuracao__atualizar {
+  justify-self: center;
+}
+
+.quiz__passo--fim a {
+  color: var(--cor-destaque-escuro);
+}
+
+.palpites__apuracao {
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+  text-align: center;
+}

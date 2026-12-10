@@ -1,4 +1,5 @@
 import type { Historia as TipoHistoria } from "@/content/tipos";
+import Link from "next/link";
 import { Bolota, Cogumelo, Ramo } from "./Ilustracoes";
 import { Palpites } from "./Palpites";
 import { Polaroid } from "./Polaroid";
@@ -42,6 +43,9 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
           Palpites
         </h2>
         <Palpites />
+        <Link href="/apuracao" className="palpites__apuracao">
+          Ver como o pessoal já palpitou
+        </Link>
       </section>
 
       <footer className="fecho">

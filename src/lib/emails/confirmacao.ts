@@ -1,5 +1,6 @@
 import { OUTRO, PERGUNTAS, type EnvioPalpites } from "@/content/palpites";
 import type { Email } from "../email";
+import { URL_APURACAO } from "../site";
 
 /** Tudo que a pessoa digitou (nome, "Outro…") entra no HTML: precisa ser escapado. */
 function escapar(texto: string): string {
@@ -34,6 +35,10 @@ export function emailDeConfirmacao(envio: EnvioPalpites): Email {
     "",
     "Conforme cada coisa acontecer, eu te aviso por aqui com o ranking de quem acertou.",
     "",
+    "Quer ver como o pessoal está palpitando? A apuração (com os palpites de todo mundo, sem nomes) é atualizada a cada novo palpite:",
+    URL_APURACAO,
+    "A senha é a mesma do site: o meu aniversário.",
+    "",
     "Obrigada pela visita!",
     "Manuela",
     "",
@@ -57,6 +62,9 @@ export function emailDeConfirmacao(envio: EnvioPalpites): Email {
     <p style="margin:0 0 20px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">Recebi os seus palpites sobre mim. Olha só o que você apostou:</p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-family:Arial,sans-serif">${itens}</table>
     <p style="margin:24px 0 0;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">Conforme cada coisa acontecer, eu te aviso por aqui com o ranking de quem acertou.</p>
+    <p style="margin:24px 0 12px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6">Quer ver como o pessoal está palpitando? A apuração mostra os palpites de todo mundo, sem nomes, e muda a cada novo palpite.</p>
+    <p style="margin:0 0 8px"><a href="${URL_APURACAO}" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#b02f26;color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;text-decoration:none">Ver a apuração</a></p>
+    <p style="margin:0;font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#8a7268">A senha é a mesma do site: o meu aniversário.</p>
     <p style="margin:24px 0 0;font-size:18px;font-style:italic">Obrigada pela visita!</p>
     <p style="margin:0;font-size:30px;font-style:italic;color:#c4352b">Manuela</p>
   </div>

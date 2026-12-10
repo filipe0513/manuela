@@ -86,4 +86,24 @@ export type EnvioPalpites = {
   respostas: Record<string, Resposta>;
 };
 
-export type ResultadoEnvio = { ok: true } | { ok: false; erro: string };
+/** Uma linha da apuração: quantas pessoas escolheram esta opção. */
+export type OpcaoApurada = {
+  /** A escolha como é guardada: o texto da opção, ou OUTRO (todas as respostas de texto livre somadas). */
+  chave: string;
+  rotulo: string;
+  votos: number;
+  /** 0 a 100, com decimais. Quem mostra arredonda. */
+  percentual: number;
+};
+
+export type PerguntaApurada = { id: string; total: number; opcoes: OpcaoApurada[] };
+
+/** Apuração dos palpites até agora, na ordem das perguntas. Só números: nunca nomes nem textos dos outros. */
+export type Apuracao = { participantes: number; perguntas: PerguntaApurada[] };
+
+export type ResultadoEnvio =
+  | { ok: true; apuracao: Apuracao | null }
+  /** emailEmUso: quem preencheu precisa voltar ao primeiro passo e trocar o e-mail. */
+  | { ok: false; erro: string; emailEmUso?: boolean };
+
+export const ERRO_EMAIL_EM_USO = "E-mail já em uso, use outro.";

@@ -119,6 +119,13 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 - DECIDIDO: domínio **`manuelanasceu.com`** comprado e ligado à Vercel (hoje redireciona para `www.manuelanasceu.com`). Será também o remetente de e-mail no Resend.
 - Segredos (`DATABASE_URL`, `RESEND_API_KEY`) só em variáveis de ambiente (Vercel e `.env.local`), nunca no git.
 
+## 7c. E-mails (estado em 10/12/2026)
+
+- **Pronto:** e-mail de confirmação dos palpites, enviado logo após o envio, só para quem deixou e-mail. Código em `src/lib/email.ts` (Resend) e `src/lib/emails/confirmacao.ts`. Textos do usuário são escapados no HTML. Falha de e-mail nunca perde o palpite.
+- Sem `RESEND_API_KEY` (desenvolvimento) o e-mail não é enviado: aparece no log do servidor.
+- Remetente padrão: `Manuela <manuela@manuelanasceu.com>` (muda com `EMAIL_REMETENTE`). Respostas dos convidados só chegam a alguém se `EMAIL_RESPONDER_PARA` apontar para uma caixa real; sem ela, o rodapé não promete resposta.
+- **Pendente:** e-mail de ranking a cada conquista (depende do painel admin e do gabarito).
+
 ## 8b. Arte da tag (10/12/2026)
 
 - DECIDIDO: tag **amarrada** (com furo) e texto final: *"Painho resolveu colocar meus melhores momentos aqui e a senha é meu aniversário. Obrigada pela visita! Manuela"*. O gancho da Lara e a charada anterior saíram.

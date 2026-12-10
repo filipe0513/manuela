@@ -1,6 +1,8 @@
 "use server";
 
 import { temAcesso } from "@/lib/acesso";
+import { enviarEmail } from "@/lib/email";
+import { emailDeConfirmacao } from "@/lib/emails/confirmacao";
 import { armazenamentoDisponivel, salvarEnvio } from "@/lib/palpites-repo";
 import { OUTRO, PERGUNTAS, type EnvioPalpites, type ResultadoEnvio } from "@/content/palpites";
 
@@ -44,5 +46,8 @@ export async function enviarPalpites(dados: EnvioPalpites): Promise<ResultadoEnv
 
   const resultado = await salvarEnvio(envio);
   if (resultado === "duplicado") return { ok: false, erro: "Esse e-mail já mandou palpites. Cada pessoa palpita uma vez." };
+
+  // O palpite já está guardado. A confirmação é um extra: se o e-mail falhar, o envio continua valendo.
+  if (envio.email) await enviarEmail(emailDeConfirmacao(envio));
   return { ok: true };
 }

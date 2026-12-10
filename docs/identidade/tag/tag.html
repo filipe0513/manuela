@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tag Manuela — 5×7 cm (direção A)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page{size:56mm 76mm;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#ddd}
+/* Página = tag 50×70 mm + 3 mm de sangria em cada lado */
+.pagina{width:56mm;height:76mm;position:relative;overflow:hidden;break-after:page;background:#FBF5EE}
+.pagina:last-child{break-after:auto}
+.tag{position:absolute;left:3mm;top:3mm;width:50mm;height:70mm;display:flex;flex-direction:column;align-items:center;padding-top:9mm;color:#4A3730;font-family:'Nunito',sans-serif;text-align:center}
+.qr{width:26mm;height:26mm;border-radius:2mm;display:block}
+.url{margin-top:1.6mm;font-weight:700;font-size:6pt;letter-spacing:.01em}
+.texto{margin:2.8mm 0 0;width:39mm;font-size:6.6pt;line-height:1.42}
+.obrigada{margin:2.4mm 0 0;font:italic 400 8.2pt 'Fraunces',serif}
+.nome{margin:.8mm 0 0;font:italic 400 17pt/1 'Fraunces',serif;color:#C4352B}
+svg.d{position:absolute}
+/* Página 2: guia de corte (não imprime, só orienta a gráfica) */
+.guia{background:#fff}
+.guia .corte{position:absolute;left:3mm;top:3mm;width:50mm;height:70mm;border:.25mm solid #e6007e;border-radius:3mm}
+.guia .furo{position:absolute;left:calc(3mm + 25mm - 1.75mm);top:calc(3mm + 5mm - 1.75mm);width:3.5mm;height:3.5mm;border:.25mm solid #e6007e;border-radius:50%}
+.guia .sangria{position:absolute;left:0;top:0;width:56mm;height:76mm;border:.2mm dashed #999}
+.guia p{position:absolute;left:5mm;right:5mm;bottom:5mm;margin:0;font:5pt/1.3 sans-serif;color:#e6007e;text-align:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <symbol id="cogu" viewBox="0 0 60 72"><path d="M22 38C20 60 22 66 25 69H35C38 66 40 60 38 38Z" fill="#F3E3D0"/><path d="M4 36C4 12 18 4 30 4S56 12 56 36C56 40 52 41 48 41H12C8 41 4 40 4 36Z" fill="#C4352B"/><circle cx="18" cy="20" r="4" fill="#FBF5EE"/><circle cx="34" cy="14" r="3" fill="#FBF5EE"/><circle cx="43" cy="27" r="4.5" fill="#FBF5EE"/><circle cx="26" cy="31" r="2.6" fill="#FBF5EE"/></symbol>
+ <symbol id="ramo" viewBox="0 0 70 120"><path d="M35 118C34 80 38 40 44 4" stroke="#7d8a5f" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="#9DAA7E"><ellipse cx="24" cy="96" rx="14" ry="6" transform="rotate(-35 24 96)"/><ellipse cx="50" cy="78" rx="14" ry="6" transform="rotate(35 50 78)"/><ellipse cx="25" cy="58" rx="13" ry="5.5" transform="rotate(-38 25 58)"/><ellipse cx="54" cy="40" rx="13" ry="5.5" transform="rotate(38 54 40)"/><ellipse cx="32" cy="22" rx="11" ry="5" transform="rotate(-40 32 22)"/></g></symbol>
+ <symbol id="bolota" viewBox="0 0 40 50"><path d="M20 28C12 28 8 36 14 44C17 48 23 48 26 44C32 36 28 28 20 28Z" fill="#D9A66B"/><path d="M6 28C6 16 14 12 20 12S34 16 34 28Z" fill="#8c6a47"/><path d="M20 12V5" stroke="#8c6a47" stroke-width="3" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<!-- Página 1: arte -->
+<div class="pagina">
+ <!-- Ilustrações: passam da área de corte de propósito (sangria) -->
+ <svg class="d" style="left:-2mm;top:46mm;width:12mm;height:21mm;transform:rotate(-14deg)"><use href="#ramo"/></svg>
+ <svg class="d" style="left:44mm;top:58mm;width:13mm;height:15.6mm;transform:rotate(9deg)"><use href="#cogu"/></svg>
+ <svg class="d" style="left:11mm;top:67.5mm;width:5.5mm;height:7mm"><use href="#bolota"/></svg>
+ <div class="tag">
+  <img class="qr" src="../qr/qr-manuela.svg" alt="QR code para manuela-zeta.vercel.app">
+  <div class="url">manuela-zeta.vercel.app</div>
+  <p class="texto">Painho resolveu colocar meus melhores momentos aqui e a senha é meu aniversário.</p>
+  <p class="obrigada">Obrigada pela visita!</p>
+  <p class="nome">Manuela</p>
+ </div>
+</div>
+
+<!-- Página 2: guia de corte e furo -->
+<div class="pagina guia">
+ <div class="sangria"></div><div class="corte"></div><div class="furo"></div>
+ <p>GUIA: linha cheia = corte 50×70 mm, cantos 3 mm. Círculo = furo 3,5 mm a 5 mm do topo. Tracejado = sangria 3 mm. NÃO IMPRIMIR esta página.</p>
+</div>
+</body>
+</html>

@@ -121,6 +121,12 @@ Critério do Filipe: **perguntas leves**, que não gerem constrangimento nem pre
 
 ---
 
+## 8b. Arte da tag (10/12/2026)
+
+- DECIDIDO: tag **amarrada** (com furo) e texto final: *"Painho resolveu colocar meus melhores momentos aqui e a senha é meu aniversário. Obrigada pela visita! Manuela"*. O gancho da Lara e a charada anterior saíram.
+- Formato **5×7 cm na vertical** (não 5×5): com o QR em ~2,6 cm e o texto legível, 5×5 não cabia. PDF com sangria de 3 mm (56×76 mm), fontes embutidas, mais uma página de guia de corte e furo (3,5 mm a 5 mm do topo) que **não deve ser impressa**. Arquivos em `docs/identidade/tag/` (`tag-5x7.pdf`, fonte `tag.html`).
+- Cores em RGB; se a gráfica pedir CMYK, converter lá.
+
 ## 9. Identidade visual: **direção A "Bosque" escolhida** (10/12/2026)
 
 - DECIDIDO: direção A, extraída do quarto (papel de parede de bosque, teto rosa, poltrona terracota). Fontes **Fraunces** (nome e meses, itálico) + **Nunito** (textos). Cogumelo, ramo e bolota como elementos gráficos. Paleta em `src/app/globals.css`. Comparativo das 3 direções em `docs/identidade/direcoes.html`.

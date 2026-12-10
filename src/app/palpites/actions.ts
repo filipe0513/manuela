@@ -3,8 +3,9 @@
 import { temAcesso } from "@/lib/acesso";
 import { enviarEmail } from "@/lib/email";
 import { emailDeConfirmacao } from "@/lib/emails/confirmacao";
-import { armazenamentoDisponivel, salvarEnvio } from "@/lib/palpites-repo";
-import { OUTRO, PERGUNTAS, type EnvioPalpites, type ResultadoEnvio } from "@/content/palpites";
+import { calcularApuracao } from "@/lib/apuracao";
+import { armazenamentoDisponivel, emailJaPalpitou, listarRespostas, salvarEnvio } from "@/lib/palpites-repo";
+import { ERRO_EMAIL_EM_USO, OUTRO, PERGUNTAS, type Apuracao, type EnvioPalpites, type ResultadoEnvio } from "@/content/palpites";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -52,9 +53,32 @@ export async function enviarPalpites(dados: EnvioPalpites): Promise<ResultadoEnv
     console.error("[palpites] falha ao guardar:", erro instanceof Error ? erro.message : "erro desconhecido");
     return { ok: false, erro: "Não consegui guardar seus palpites agora. Tente de novo em instantes." };
   }
-  if (resultado === "duplicado") return { ok: false, erro: "Esse e-mail já mandou palpites. Cada pessoa palpita uma vez." };
+  if (resultado === "duplicado") return { ok: false, erro: ERRO_EMAIL_EM_USO, emailEmUso: true };
 
-  // O palpite já está guardado. A confirmação é um extra: se o e-mail falhar, o envio continua valendo.
+  // O palpite já está guardado. A apuração e a confirmação são extras: se falharem, o envio continua valendo.
+  let apuracao: Apuracao | null = null;
+  try {
+    apuracao = calcularApuracao(await listarRespostas());
+  } catch (erro) {
+    console.error("[palpites] falha ao apurar:", erro instanceof Error ? erro.message : "erro desconhecido");
+  }
+
   if (envio.email) await enviarEmail(emailDeConfirmacao(envio));
+  return { ok: true, apuracao };
+}
+
+/**
+ * Confere o e-mail logo no primeiro passo, para ninguém responder as 7 perguntas e só então descobrir
+ * que o e-mail já foi usado. Se não der para conferir, deixa passar: o envio final barra de qualquer jeito.
+ */
+export async function verificarEmail(email: string): Promise<{ ok: true } | { ok: false; erro: string }> {
+  const limpo = String(email ?? "").trim().toLowerCase().slice(0, 120);
+  if (!limpo || !EMAIL.test(limpo)) return { ok: true };
+  if (!(await temAcesso()) || !armazenamentoDisponivel()) return { ok: true };
+  try {
+    if (await emailJaPalpitou(limpo)) return { ok: false, erro: ERRO_EMAIL_EM_USO };
+  } catch (erro) {
+    console.error("[palpites] falha ao conferir e-mail:", erro instanceof Error ? erro.message : "erro desconhecido");
+  }
   return { ok: true };
 }

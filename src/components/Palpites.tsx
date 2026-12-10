@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
-import { enviarPalpites } from "@/app/palpites/actions";
-import { OUTRO, PERGUNTAS, type Resposta } from "@/content/palpites";
+import { enviarPalpites, verificarEmail } from "@/app/palpites/actions";
+import { OUTRO, PERGUNTAS, type Apuracao, type Resposta } from "@/content/palpites";
+import { guardarMeusPalpites } from "@/lib/meus-palpites";
+import { ApuracaoPalpites } from "./ApuracaoPalpites";
 
 const TOTAL = PERGUNTAS.length;
 // etapa 0 = quem é você, 1..TOTAL = perguntas, TOTAL+1 = resumo, TOTAL+2 = enviado
@@ -16,6 +19,7 @@ export function Palpites() {
   const [consentimento, setConsentimento] = useState(false);
   const [respostas, setRespostas] = useState<Record<string, Resposta>>({});
   const [erro, setErro] = useState<string | null>(null);
+  const [apuracao, setApuracao] = useState<Apuracao | null>(null);
   const [enviando, iniciar] = useTransition();
 
   const pergunta = etapa >= 1 && etapa <= TOTAL ? PERGUNTAS[etapa - 1] : null;
@@ -40,6 +44,15 @@ export function Palpites() {
         return setErro("Esse e-mail não parece certo. Pode deixar em branco, se preferir.");
       }
       if (!consentimento) return setErro("Preciso do seu OK para guardar seus dados.");
+      // Confere já aqui se o e-mail foi usado, antes de a pessoa responder tudo.
+      if (email.trim()) {
+        iniciar(async () => {
+          const r = await verificarEmail(email);
+          if (r.ok) setEtapa(1);
+          else setErro(r.erro);
+        });
+        return;
+      }
     } else if (pergunta && !respondida(pergunta.id)) {
       return setErro("Escolha uma opção para continuar.");
     }
@@ -50,8 +63,15 @@ export function Palpites() {
     setErro(null);
     iniciar(async () => {
       const resultado = await enviarPalpites({ nome, email, consentimento, respostas });
-      if (resultado.ok) setEtapa(ENVIADO);
-      else setErro(resultado.erro);
+      if (resultado.ok) {
+        guardarMeusPalpites(respostas);
+        setApuracao(resultado.apuracao);
+        setEtapa(ENVIADO);
+      } else {
+        setErro(resultado.erro);
+        // E-mail repetido: volta ao primeiro passo, onde ele se troca.
+        if (resultado.emailEmUso) setEtapa(0);
+      }
     });
   }
 
@@ -122,7 +142,9 @@ export function Palpites() {
           </label>
           <Rodape erro={erro} />
           <div className="quiz__acoes">
-            <button type="submit" className="botao">Começar</button>
+            <button type="submit" className="botao" disabled={enviando}>
+              {enviando ? "Conferindo…" : "Começar"}
+            </button>
           </div>
         </form>
       )}
@@ -210,8 +232,13 @@ export function Palpites() {
               ? "Quando cada conquista chegar, eu te aviso por e-mail com o ranking."
               : "Seu palpite está guardado. Volte mais pra frente para ver quem acertou."}
           </p>
+          <p className="quiz__texto">
+            Quer ver a apuração de novo mais tarde? Ela fica em <Link href="/apuracao">manuelanasceu.com/apuracao</Link>.
+          </p>
         </div>
       )}
+
+      {etapa === ENVIADO && apuracao && <ApuracaoPalpites apuracao={apuracao} minhas={respostas} />}
     </div>
   );
 }

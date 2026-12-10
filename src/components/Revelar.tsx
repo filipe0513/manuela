@@ -14,6 +14,11 @@ export function Revelar() {
     const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const limpar: Array<() => void> = [];
 
+    // A história aparece depois da checagem da senha, então o navegador não acha o #trecho
+    // a tempo (ex.: /palpites leva a /#palpites). Aqui o conteúdo já existe: rola até ele.
+    const alvoDoLink = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    alvoDoLink?.scrollIntoView({ behavior: "instant" });
+
     if (!cssNativo && !semMovimento) {
       raiz.dataset.io = "1";
       const observador = new IntersectionObserver(

@@ -1,5 +1,7 @@
 -- Schema do projeto Manuela (Supabase / Postgres).
--- Cole no SQL Editor do Supabase e rode. É seguro rodar de novo (usa "if not exists").
+-- Rode no SQL Editor do Supabase (produção) e no Postgres local (desenvolvimento).
+-- É seguro rodar de novo (usa "if not exists").
+-- Local: psql -d manuela -f db/schema.sql
 --
 -- SEGURANÇA: o site acessa o banco SÓ pelo servidor, com a connection string.
 -- A API pública do Supabase (chave "publishable"/anon) não pode ler nem gravar nada aqui:
@@ -38,6 +40,13 @@ alter table public.palpites_envios enable row level security;
 alter table public.gabarito        enable row level security;
 alter table public.config          enable row level security;
 
-revoke all on public.palpites_envios from anon, authenticated;
-revoke all on public.gabarito        from anon, authenticated;
-revoke all on public.config          from anon, authenticated;
+-- Os papéis anon/authenticated só existem no Supabase; num Postgres local este bloco não faz nada.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke all on public.palpites_envios, public.gabarito, public.config from anon';
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    execute 'revoke all on public.palpites_envios, public.gabarito, public.config from authenticated';
+  end if;
+end $$;

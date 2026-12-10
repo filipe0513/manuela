@@ -115,6 +115,8 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 - DECIDIDO: banco de dados no **Supabase** (plano gratuito; atenção à pausa por inatividade) e e-mail pelo **Resend**.
 - DECIDIDO: comprar um **domínio barato só para o remetente de e-mail** (verificado no Resend). O site e o QR continuam em `manuela-zeta.vercel.app`. Sem domínio verificado, o Resend só envia para o e-mail da própria conta.
 - DECIDIDO: no quiz, **e-mail opcional** (só para receber o ranking a cada conquista) e nome livre, ex.: "tio Fulano". Quem não deixa e-mail vê o ranking no site.
+- DECIDIDO: **banco de produção só no Supabase; em desenvolvimento, Postgres local** (`postgresql://localhost:5432/manuela`). O mesmo `db/schema.sql` roda nos dois. Na Vercel, `DATABASE_URL` vai **só em Production**: previews da `dev` não tocam o banco de produção (e recusam o envio).
+- DECIDIDO: domínio **`manuelanasceu.com`** comprado e ligado à Vercel (hoje redireciona para `www.manuelanasceu.com`). Será também o remetente de e-mail no Resend.
 - Segredos (`DATABASE_URL`, `RESEND_API_KEY`) só em variáveis de ambiente (Vercel e `.env.local`), nunca no git.
 
 ## 8b. Arte da tag (10/12/2026)

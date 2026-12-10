@@ -3,14 +3,18 @@
  * vem do quarto da Manuela. Quando fechar, só estes valores mudam.
  */
 :root {
-  --cor-fundo: #fbf6f1;
-  --cor-fundo-alt: #f3e9e0;
-  --cor-texto: #3a2f2b;
-  --cor-texto-suave: #7a6a62;
-  --cor-destaque: #c98b7b;
-  --cor-destaque-escuro: #a46b5c;
+  /* Direção A (Bosque), extraída do quarto: papel de parede, teto rosa e poltrona terracota. */
+  --cor-fundo: #fbf5ee;
+  --cor-fundo-alt: #f6e6dc;
+  --cor-rosa: #e9bfb0;
+  --cor-texto: #4a3730;
+  --cor-texto-suave: #8a7268;
+  --cor-destaque: #c4352b; /* vermelho do cogumelo */
+  --cor-destaque-escuro: #b02f26;
+  --cor-folha: #9daa7e;
+  --cor-terracota: #d4876d;
 
-  --fonte-titulo: Georgia, "Times New Roman", serif;
+  --fonte-titulo: var(--fonte-titulo-carregada), Georgia, serif;
   --fonte-corpo: var(--fonte-texto), system-ui, sans-serif;
 
   --largura-texto: 34rem;
@@ -73,6 +77,7 @@ img {
 
 .entrada__selo {
   margin: 0;
+  font-style: italic;
   font-family: var(--fonte-titulo);
   font-size: 3.5rem;
   line-height: 1;
@@ -158,6 +163,7 @@ img {
 
 .capa__nome {
   margin: 0;
+  font-style: italic;
   font-family: var(--fonte-titulo);
   font-weight: 400;
   font-size: clamp(4rem, 22vw, 8rem);
@@ -185,6 +191,14 @@ img {
 
 /* ---------- Meses e palpites ---------- */
 .mes,
+.palpites,
+.capa,
+.entrada {
+  position: relative;
+  overflow: hidden;
+}
+
+.mes,
 .palpites {
   display: grid;
   justify-items: center;
@@ -197,14 +211,14 @@ img {
 }
 
 .palpites {
-  background: var(--cor-destaque);
-  color: #fff;
+  background: var(--cor-rosa);
   min-height: 80dvh;
   align-content: center;
 }
 
 .mes__titulo {
   margin: 0;
+  font-style: italic;
   font-family: var(--fonte-titulo);
   font-weight: 400;
   font-size: clamp(2.5rem, 10vw, 4rem);
@@ -304,4 +318,54 @@ img {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* ---------- Ilustrações (cogumelo, ramo, bolota) ---------- */
+.ilustracao {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.entrada > :not(.ilustracao),
+.capa > :not(.ilustracao),
+.mes > :not(.ilustracao),
+.palpites > :not(.ilustracao) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Posições das ilustrações (tamanhos em rem para acompanhar a tela) */
+.d-ramo-esq {
+  width: clamp(3.5rem, 14vw, 6rem);
+  left: -0.5rem;
+  top: 8%;
+  transform: rotate(-12deg);
+}
+
+.d-cogu-dir {
+  width: clamp(3rem, 12vw, 5rem);
+  right: 8%;
+  bottom: 10%;
+  transform: rotate(8deg);
+}
+
+.d-bolota {
+  width: clamp(1.75rem, 7vw, 2.5rem);
+  left: 12%;
+  bottom: 14%;
+}
+
+.d-mes-dir {
+  width: clamp(2.25rem, 9vw, 3.25rem);
+  right: 6%;
+  top: 2.5rem;
+  transform: rotate(10deg);
+}
+
+.d-mes-esq {
+  width: clamp(2.5rem, 10vw, 3.5rem);
+  left: 2%;
+  top: 2rem;
+  transform: rotate(-14deg);
 }

@@ -1,17 +1,22 @@
 import type { Historia as TipoHistoria } from "@/content/tipos";
+import { Bolota, Cogumelo, Ramo } from "./Ilustracoes";
 import { Revelar } from "./Revelar";
 
 export function Historia({ historia }: { historia: TipoHistoria }) {
   return (
     <>
       <header className="capa">
+        <Ramo className="d-ramo-esq" />
+        <Cogumelo className="d-cogu-dir" />
+        <Bolota className="d-bolota" />
         <p className="capa__selo">Uma história em nove meses</p>
         <h1 className="capa__nome">Manuela</h1>
         <p className="capa__seta" aria-hidden="true">↓</p>
       </header>
 
-      {historia.meses.map((mes) => (
+      {historia.meses.map((mes, i) => (
         <section key={mes.id} id={mes.id} className="mes" aria-labelledby={`titulo-${mes.id}`}>
+          {i % 2 === 0 ? <Cogumelo className="d-mes-dir" /> : <Ramo className="d-mes-esq" />}
           <h2 id={`titulo-${mes.id}`} className="mes__titulo" data-reveal>
             {mes.titulo}
           </h2>
@@ -39,6 +44,8 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
       ))}
 
       <section id="palpites" className="palpites" aria-labelledby="titulo-palpites">
+        <Ramo className="d-ramo-esq" />
+        <Cogumelo className="d-cogu-dir" />
         <h2 id="titulo-palpites" className="mes__titulo" data-reveal>
           Palpites
         </h2>

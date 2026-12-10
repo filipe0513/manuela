@@ -124,6 +124,7 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 - DECIDIDO: tag **amarrada** (com furo) e texto final: *"Painho resolveu colocar meus melhores momentos aqui e a senha é meu aniversário. Obrigada pela visita! Manuela"*. O gancho da Lara e a charada anterior saíram.
 - Formato **5×7 cm na vertical** (não 5×5): com o QR em ~2,6 cm e o texto legível, 5×5 não cabia. PDF com sangria de 3 mm (56×76 mm), fontes embutidas, mais uma página de guia de corte e furo (3,5 mm a 5 mm do topo) que **não deve ser impressa**. Arquivos em `docs/identidade/tag/` (`tag-5x7.pdf`, fonte `tag.html`).
 - Cores em RGB; se a gráfica pedir CMYK, converter lá.
+- A URL da tag e o QR são `manuelanasceu.com` (atualizado em 10/12/2026; antes eram o endereço da Vercel).
 
 ## 9. Identidade visual: **direção A "Bosque" escolhida** (10/12/2026)
 
@@ -159,7 +160,7 @@ Processo proposto, **com prazo de 1 dia** para não atrasar a gráfica:
 
 - [ ] Fotos e projeto do quarto, para a identidade visual.
 - [ ] Decidir se a amiga participa.
-- [x] **Domínio (decidido em 10/12/2026):** vai valer o endereço da Vercel, `https://manuela-zeta.vercel.app/`, e não será comprado domínio agora. O QR e a URL por extenso na tag usam esse endereço. **Não apagar nem renomear o projeto na Vercel**, senão as tags impressas deixam de funcionar. QR em `docs/identidade/qr/`.
+- [x] **Domínio:** `manuelanasceu.com` (comprado e ligado à Vercel em 10/12/2026). O QR e a URL por extenso na tag usam esse endereço. `manuela-zeta.vercel.app` continua funcionando, mas não é mais o oficial. **Não deixar o domínio vencer** (renovar todo ano): as tags impressas dependem dele. QR em `docs/identidade/qr/`.
 - [ ] ~~**Domínio:** o Filipe ainda vai comprar. Não é bloqueio agora, mas **precisa estar definido no dia de mandar a tag para a gráfica**.~~
 - [ ] Fotos e frases da história separadas por mês, de abril a dezembro (pode vir bagunçado, o Claude organiza).
 - [ ] Senha provisória para testes.

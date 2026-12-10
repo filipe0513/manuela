@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { obterSenha } from "./senha";
 
@@ -35,11 +36,14 @@ export async function temAcesso(): Promise<boolean> {
   if (!valor) return false;
   const [expiraTexto, assinatura] = valor.split(".");
   const expira = Number(expiraTexto);
-  if (!assinatura || !Number.isFinite(expira) || expira < Date.now() / 1000) return false;
+  if (!assinatura || !Number.isFinite(expira)) return false;
+  await io(); // a hora atual só pode ser lida em tempo de requisição, nunca no pré-render
+  if (expira < Date.now() / 1000) return false;
   return iguais(assinatura, assinar(expira, await obterSenha()));
 }
 
 export async function concederAcesso(): Promise<void> {
+  await io();
   const expira = Math.floor(Date.now() / 1000) + DURACAO_SEGUNDOS;
   (await cookies()).set(COOKIE, `${expira}.${assinar(expira, await obterSenha())}`, {
     httpOnly: true,

@@ -1,5 +1,6 @@
 import type { Historia as TipoHistoria } from "@/content/tipos";
 import { Bolota, Cogumelo, Ramo } from "./Ilustracoes";
+import { Palpites } from "./Palpites";
 import { Revelar } from "./Revelar";
 
 export function Historia({ historia }: { historia: TipoHistoria }) {
@@ -49,10 +50,13 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
         <h2 id="titulo-palpites" className="mes__titulo" data-reveal>
           Palpites
         </h2>
-        <p className="mes__texto" data-reveal>
-          Em construção: aqui entram os palpites M-A-N-U-E-L-A.
-        </p>
+        <Palpites />
       </section>
+
+      <footer className="fecho">
+        <p className="fecho__obrigada" data-reveal>Obrigada pela visita!</p>
+        <p className="fecho__nome" data-reveal>Manuela</p>
+      </footer>
 
       <a href="#palpites" className="ir-palpites" data-ir-palpites>
         ir para os palpites ↓

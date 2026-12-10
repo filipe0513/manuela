@@ -11,7 +11,7 @@ export async function entrar(_anterior: EstadoEntrada, dados: FormData): Promise
   await new Promise((resolver) => setTimeout(resolver, 500));
 
   if (!senhaConfere(digitada, await obterSenha())) {
-    return { erro: "Essa não é a senha. Dica: o dia e o mês em que eu nasci." };
+    return { erro: "Essa não é a senha. É o meu aniversário: dia e mês, assim, 10/12." };
   }
   // Gravar o cookie já faz a página atual ser renderizada de novo, agora liberada.
   await concederAcesso();

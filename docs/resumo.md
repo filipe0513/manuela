@@ -45,24 +45,13 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 
 ---
 
-## 4. Palpites: acróstico MANUELA (PROPOSTA aceita na direção, texto ainda ajustável)
+## 4. Palpites: acróstico MANUELA
 
-Critério do Filipe: **perguntas leves**, que não gerem constrangimento nem pressão. Nada de profissão, aparência ou desempenho. "Com quem vai parecer" ficou de fora para não criar climão entre as famílias.
-
-| Letra | Tema | Pergunta |
-|---|---|---|
-| **M** | Música | Qual vai ser a primeira música que ela vai pedir para repetir mil vezes? |
-| **A** | Apelido | Manu, Nuela, Lelê… qual vai pegar? |
-| **N** | Nhac | Qual vai ser a primeira comida que ela vai amar? |
-| **U** | Ursinho | Qual vai ser a "naninha": paninho, pelúcia, chupeta…? |
-| **E** | Estreia | Qual vai ser a primeira palavra? ("Lara" entra como opção) |
-| **L** | Lara | O que a irmã mais velha vai ensinar para ela primeiro? |
-| **A** | Aniversário | Qual vai ser o tema da festa de 1 ano? |
-
-- Todos os palpites se resolvem **até o 1º aniversário**, o que dá um motivo natural para mandar o "resultado do bolão".
-- A Lara aparece duas vezes, de propósito, para incluir a filha mais velha.
-- **PROPOSTA:** respostas de **múltipla escolha com "outro" opcional**, para a apuração automática funcionar. Com texto livre, a conferência teria que ser manual.
-- **PENDENTE:** Claude escreve 4 ou 5 alternativas por letra, e o Filipe corta e ajusta.
+- **Versão atual das perguntas e alternativas: [palpites.md](palpites.md)** (revisada pelo Filipe em 10/12/2026).
+- Temas: **M**úsica para dormir, **A**pelido, **N**hac (primeira comida), **U**ma palavrinha (primeira palavra), **E**ngatinhar (meses), **L**ara, **A**ndar (meses). Perguntas na 1ª pessoa.
+- Critério do Filipe: perguntas leves, sem constrangimento nem pressão. Nada de profissão, aparência ou desempenho. "Com quem vai parecer" ficou de fora.
+- Todos os palpites se resolvem até o 1º aniversário, o que dá um motivo natural para mandar o "resultado do bolão".
+- **PROPOSTA:** múltipla escolha com "outro" opcional nas perguntas de texto, para a apuração automática funcionar.
 
 ## 5. Recado em vídeo (DECIDIDO + PROPOSTA)
 
@@ -121,6 +110,29 @@ Critério do Filipe: **perguntas leves**, que não gerem constrangimento nem pre
 
 ---
 
+## 7b. E-mail e banco (decisões de 10/12/2026)
+
+- DECIDIDO: banco de dados no **Supabase** (plano gratuito; atenção à pausa por inatividade) e e-mail pelo **Resend**.
+- DECIDIDO: comprar um **domínio barato só para o remetente de e-mail** (verificado no Resend). O site e o QR continuam em `manuela-zeta.vercel.app`. Sem domínio verificado, o Resend só envia para o e-mail da própria conta.
+- DECIDIDO: no quiz, **e-mail opcional** (só para receber o ranking a cada conquista) e nome livre, ex.: "tio Fulano". Quem não deixa e-mail vê o ranking no site.
+- DECIDIDO: **banco de produção só no Supabase; em desenvolvimento, Postgres local** (`postgresql://localhost:5432/manuela`). O mesmo `db/schema.sql` roda nos dois. Na Vercel, `DATABASE_URL` vai **só em Production**: previews da `dev` não tocam o banco de produção (e recusam o envio).
+- DECIDIDO: domínio **`manuelanasceu.com`** comprado e ligado à Vercel (hoje redireciona para `www.manuelanasceu.com`). Será também o remetente de e-mail no Resend.
+- Segredos (`DATABASE_URL`, `RESEND_API_KEY`) só em variáveis de ambiente (Vercel e `.env.local`), nunca no git.
+
+## 7c. E-mails (estado em 10/12/2026)
+
+- **Pronto:** e-mail de confirmação dos palpites, enviado logo após o envio, só para quem deixou e-mail. Código em `src/lib/email.ts` (Resend) e `src/lib/emails/confirmacao.ts`. Textos do usuário são escapados no HTML. Falha de e-mail nunca perde o palpite.
+- Sem `RESEND_API_KEY` (desenvolvimento) o e-mail não é enviado: aparece no log do servidor.
+- Remetente padrão: `Manuela <manuela@manuelanasceu.com>` (muda com `EMAIL_REMETENTE`). Respostas dos convidados só chegam a alguém se `EMAIL_RESPONDER_PARA` apontar para uma caixa real; sem ela, o rodapé não promete resposta.
+- **Pendente:** e-mail de ranking a cada conquista (depende do painel admin e do gabarito).
+
+## 8b. Arte da tag (10/12/2026)
+
+- DECIDIDO: tag **amarrada** (com furo) e texto final: *"Painho resolveu colocar meus melhores momentos aqui e a senha é meu aniversário. Obrigada pela visita! Manuela"*. O gancho da Lara e a charada anterior saíram.
+- Formato **5×7 cm na vertical** (não 5×5): com o QR em ~2,6 cm e o texto legível, 5×5 não cabia. PDF com sangria de 3 mm (56×76 mm), fontes embutidas, mais uma página de guia de corte e furo (3,5 mm a 5 mm do topo) que **não deve ser impressa**. Arquivos em `docs/identidade/tag/` (`tag-5x7.pdf`, fonte `tag.html`).
+- Cores em RGB; se a gráfica pedir CMYK, converter lá.
+- A URL da tag e o QR são `manuelanasceu.com` (atualizado em 10/12/2026; antes eram o endereço da Vercel).
+
 ## 9. Identidade visual: **direção A "Bosque" escolhida** (10/12/2026)
 
 - DECIDIDO: direção A, extraída do quarto (papel de parede de bosque, teto rosa, poltrona terracota). Fontes **Fraunces** (nome e meses, itálico) + **Nunito** (textos). Cogumelo, ramo e bolota como elementos gráficos. Paleta em `src/app/globals.css`. Comparativo das 3 direções em `docs/identidade/direcoes.html`.
@@ -155,7 +167,7 @@ Processo proposto, **com prazo de 1 dia** para não atrasar a gráfica:
 
 - [ ] Fotos e projeto do quarto, para a identidade visual.
 - [ ] Decidir se a amiga participa.
-- [x] **Domínio (decidido em 10/12/2026):** vai valer o endereço da Vercel, `https://manuela-zeta.vercel.app/`, e não será comprado domínio agora. O QR e a URL por extenso na tag usam esse endereço. **Não apagar nem renomear o projeto na Vercel**, senão as tags impressas deixam de funcionar. QR em `docs/identidade/qr/`.
+- [x] **Domínio:** `manuelanasceu.com` (comprado e ligado à Vercel em 10/12/2026). O QR e a URL por extenso na tag usam esse endereço. `manuela-zeta.vercel.app` continua funcionando, mas não é mais o oficial. **Não deixar o domínio vencer** (renovar todo ano): as tags impressas dependem dele. QR em `docs/identidade/qr/`.
 - [ ] ~~**Domínio:** o Filipe ainda vai comprar. Não é bloqueio agora, mas **precisa estar definido no dia de mandar a tag para a gráfica**.~~
 - [ ] Fotos e frases da história separadas por mês, de abril a dezembro (pode vir bagunçado, o Claude organiza).
 - [ ] Senha provisória para testes.

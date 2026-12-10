@@ -12,9 +12,10 @@ export function Entrada() {
       <Ramo className="d-ramo-esq" />
       <Cogumelo className="d-cogu-dir" />
       <Bolota className="d-bolota" />
-      <p className="entrada__selo">Manuela</p>
-      <h1 className="entrada__titulo">Conheça minha história</h1>
-      <p className="entrada__dica">A senha é o dia e o mês em que eu nasci.</p>
+      <h1 className="entrada__selo">Manuela</h1>
+      <p className="entrada__dica">
+        Painho resolveu colocar meus melhores momentos aqui e a senha é meu aniversário.
+      </p>
 
       <form action={acao} className="entrada__form">
         <label htmlFor="senha" className="visualmente-oculto">

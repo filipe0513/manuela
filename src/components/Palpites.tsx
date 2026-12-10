@@ -1,0 +1,204 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { enviarPalpites } from "@/app/palpites/actions";
+import { OUTRO, PERGUNTAS, type Resposta } from "@/content/palpites";
+
+const TOTAL = PERGUNTAS.length;
+// etapa 0 = quem é você, 1..TOTAL = perguntas, TOTAL+1 = resumo, TOTAL+2 = enviado
+const RESUMO = TOTAL + 1;
+const ENVIADO = TOTAL + 2;
+
+export function Palpites() {
+  const [etapa, setEtapa] = useState(0);
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [consentimento, setConsentimento] = useState(false);
+  const [respostas, setRespostas] = useState<Record<string, Resposta>>({});
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, iniciar] = useTransition();
+
+  const pergunta = etapa >= 1 && etapa <= TOTAL ? PERGUNTAS[etapa - 1] : null;
+  const atual = pergunta ? respostas[pergunta.id] : undefined;
+
+  function escolher(id: string, resposta: Resposta) {
+    setRespostas((r) => ({ ...r, [id]: resposta }));
+    setErro(null);
+  }
+
+  function respondida(id: string): boolean {
+    const r = respostas[id];
+    if (!r) return false;
+    return r.escolha !== OUTRO || (r.outro ?? "").trim().length > 0;
+  }
+
+  function avancar() {
+    setErro(null);
+    if (etapa === 0) {
+      if (nome.trim().length < 2) return setErro("Conta seu nome para a gente saber quem palpitou.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setErro("Esse e-mail não parece certo.");
+      if (!consentimento) return setErro("Preciso do seu OK para guardar seus dados.");
+    } else if (pergunta && !respondida(pergunta.id)) {
+      return setErro("Escolha uma opção para continuar.");
+    }
+    setEtapa((e) => e + 1);
+  }
+
+  function enviar() {
+    setErro(null);
+    iniciar(async () => {
+      const resultado = await enviarPalpites({ nome, email, consentimento, respostas });
+      if (resultado.ok) setEtapa(ENVIADO);
+      else setErro(resultado.erro);
+    });
+  }
+
+  function textoDaResposta(id: string): string {
+    const r = respostas[id];
+    return r?.escolha === OUTRO ? (r.outro ?? "") : (r?.escolha ?? "");
+  }
+
+  return (
+    <div className="quiz" aria-live="polite">
+      <ol className="quiz__letras" aria-label="Progresso">
+        {PERGUNTAS.map((p, i) => (
+          <li
+            key={p.id}
+            data-estado={etapa === i + 1 ? "atual" : etapa > i + 1 ? "feita" : "futura"}
+            aria-current={etapa === i + 1 ? "step" : undefined}
+          >
+            <span className="visualmente-oculto">{p.tema}</span>
+            <span aria-hidden="true">{p.letra}</span>
+          </li>
+        ))}
+      </ol>
+
+      {etapa === 0 && (
+        <form
+          className="quiz__passo"
+          onSubmit={(e) => {
+            e.preventDefault();
+            avancar();
+          }}
+        >
+          <h3 className="quiz__titulo">Faz um palpite sobre mim?</h3>
+          <p className="quiz__texto">São 7 perguntas rápidas. Quando cada coisa acontecer, eu aviso quem acertou.</p>
+          <label className="campo">
+            <span>Seu nome</span>
+            <input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" maxLength={80} />
+          </label>
+          <label className="campo">
+            <span>Seu e-mail</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              maxLength={120}
+            />
+          </label>
+          <label className="consentimento">
+            <input type="checkbox" checked={consentimento} onChange={(e) => setConsentimento(e.target.checked)} />
+            <span>
+              Pode guardar meu nome, e-mail e palpites e me avisar por e-mail sobre os resultados. Meu primeiro nome pode
+              aparecer no ranking.
+            </span>
+          </label>
+          <Rodape erro={erro} />
+          <div className="quiz__acoes">
+            <button type="submit" className="botao">Começar</button>
+          </div>
+        </form>
+      )}
+
+      {pergunta && (
+        <div className="quiz__passo" role="group" aria-labelledby="pergunta-atual">
+          <h3 id="pergunta-atual" className="quiz__titulo">{pergunta.pergunta}</h3>
+          <div className="opcoes" role="radiogroup" aria-labelledby="pergunta-atual">
+            {pergunta.opcoes.map((opcao) => (
+              <label key={opcao} className="opcao">
+                <input
+                  type="radio"
+                  name={pergunta.id}
+                  checked={atual?.escolha === opcao}
+                  onChange={() => escolher(pergunta.id, { escolha: opcao })}
+                />
+                <span>{opcao}</span>
+              </label>
+            ))}
+            {pergunta.aceitaOutro && (
+              <label className="opcao">
+                <input
+                  type="radio"
+                  name={pergunta.id}
+                  checked={atual?.escolha === OUTRO}
+                  onChange={() => escolher(pergunta.id, { escolha: OUTRO, outro: atual?.outro ?? "" })}
+                />
+                <span>Outro…</span>
+              </label>
+            )}
+          </div>
+          {atual?.escolha === OUTRO && (
+            <label className="campo">
+              <span className="visualmente-oculto">Qual?</span>
+              <input
+                value={atual.outro ?? ""}
+                onChange={(e) => escolher(pergunta.id, { escolha: OUTRO, outro: e.target.value })}
+                placeholder="Escreva aqui"
+                maxLength={60}
+                autoFocus
+              />
+            </label>
+          )}
+          <Rodape erro={erro} />
+          <div className="quiz__acoes">
+            <button type="button" className="botao botao--leve" onClick={() => setEtapa((e) => e - 1)}>Voltar</button>
+            <button type="button" className="botao" onClick={avancar}>Continuar</button>
+          </div>
+        </div>
+      )}
+
+      {etapa === RESUMO && (
+        <div className="quiz__passo">
+          <h3 className="quiz__titulo">Confere seus palpites</h3>
+          <dl className="resumo">
+            {PERGUNTAS.map((p, i) => (
+              <div key={p.id}>
+                <dt>{p.tema}</dt>
+                <dd>
+                  {textoDaResposta(p.id)}{" "}
+                  <button type="button" className="resumo__editar" onClick={() => setEtapa(i + 1)}>
+                    mudar
+                  </button>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="quiz__texto">Depois de enviar, o palpite fica valendo e não dá para mudar.</p>
+          <Rodape erro={erro} />
+          <div className="quiz__acoes">
+            <button type="button" className="botao botao--leve" onClick={() => setEtapa(TOTAL)}>Voltar</button>
+            <button type="button" className="botao" onClick={enviar} disabled={enviando}>
+              {enviando ? "Enviando…" : "Enviar palpites"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {etapa === ENVIADO && (
+        <div className="quiz__passo quiz__passo--fim">
+          <h3 className="quiz__titulo">Palpites enviados!</h3>
+          <p className="quiz__texto">Obrigada, {nome.trim().split(" ")[0]}. Quando cada coisa acontecer, eu aviso por e-mail.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Rodape({ erro }: { erro: string | null }) {
+  return erro ? (
+    <p role="alert" className="quiz__erro">
+      {erro}
+    </p>
+  ) : null;
+}

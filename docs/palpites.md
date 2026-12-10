@@ -8,7 +8,7 @@
 | **A** | Apelido | Qual apelido vai pegar para mim? | Manu · Manuzinha · Manuzete · Tatu · Panela · Outro… |
 | **N** | Nhac | Qual vai ser a primeira comida que eu vou amar? | Banana · Mamão · Maçã · Cuscuz · Outro… |
 | **U** | **U**ma palavrinha | Qual vai ser a minha primeira palavra? | Mamãe · Papai · Lara · Manu · Pampão · Não! · Outro… |
-| **E** | **E**ngatinhar | Com quantos meses eu vou engatinhar? | 5 · 6 · 7 · 8 · 9 · Vou andar direto |
+| **E** | **E**ngatinhar | Com quantos meses eu vou engatinhar? | 5 · 6 · 7 · 8 · 9 · Mais de 9 · Vou andar direto |
 | **L** | Lara | O que a Lara vai querer fazer sempre comigo? | Abraçar · Beijar · Dar banho · Trocar fralda · Irritar · Outro… |
 | **A** | **A**ndar | Com quantos meses eu vou dar meus primeiros passos? | 8 · 9 · 10 · 11 · 12 · Mais de 12 |
 
@@ -18,7 +18,7 @@ Mudanças em relação ao primeiro rascunho:
 - "Aniversário" (tema da festa) saiu.
 
 Pontos para olhar:
-- **Engatinhar:** se ela engatinhar com 10 meses, nenhuma alternativa acerta. Sugiro acrescentar **"Mais de 9"**.
+- **Engatinhar:** "Mais de 9" foi acrescentado, para quem engatinhar depois dos 9 meses.
 - **Andar:** "Mais de 12" é resolvida no 1º aniversário (se ela ainda não andou, quem marcou acertou), então tudo fecha até lá, como combinado.
 - **Primeira palavra:** pode demorar mais que os 12 meses. Se ela ainda não tiver falado, a regra sugerida é fechar no aniversário e marcar "nenhum acertou" (ou usar "Outro…" para quem arriscou algo diferente).
 - **Pampão** e **Manu** entram como palavras. Se ela disser "Manu" de si mesma, conta como Manu.

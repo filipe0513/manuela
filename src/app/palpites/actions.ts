@@ -1,0 +1,47 @@
+"use server";
+
+import { temAcesso } from "@/lib/acesso";
+import { armazenamentoDisponivel, salvarEnvio } from "@/lib/palpites-repo";
+import { OUTRO, PERGUNTAS, type EnvioPalpites, type ResultadoEnvio } from "@/content/palpites";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Confere tudo no servidor: o que vem do navegador nunca é confiável. */
+function validar(dados: unknown): EnvioPalpites | string {
+  const d = dados as Partial<EnvioPalpites> | null;
+  if (!d || typeof d !== "object") return "Envio inválido.";
+
+  const nome = String(d.nome ?? "").trim().slice(0, 80);
+  const email = String(d.email ?? "").trim().toLowerCase().slice(0, 120);
+  if (nome.length < 2) return "Conta seu nome para a gente saber quem palpitou.";
+  if (!EMAIL.test(email)) return "Esse e-mail não parece certo.";
+  if (d.consentimento !== true) return "Preciso do seu OK para guardar seus dados.";
+
+  const respostas: EnvioPalpites["respostas"] = {};
+  for (const p of PERGUNTAS) {
+    const r = d.respostas?.[p.id];
+    if (!r || typeof r.escolha !== "string") return `Falta responder: ${p.tema}.`;
+    if (r.escolha === OUTRO) {
+      const outro = String(r.outro ?? "").trim().slice(0, 60);
+      if (!p.aceitaOutro || outro.length < 1) return `Falta responder: ${p.tema}.`;
+      respostas[p.id] = { escolha: OUTRO, outro };
+    } else if (p.opcoes.includes(r.escolha)) {
+      respostas[p.id] = { escolha: r.escolha };
+    } else {
+      return `Resposta inválida em ${p.tema}.`;
+    }
+  }
+  return { nome, email, consentimento: true, respostas };
+}
+
+export async function enviarPalpites(dados: EnvioPalpites): Promise<ResultadoEnvio> {
+  if (!(await temAcesso())) return { ok: false, erro: "Sessão expirada. Recarregue a página e entre de novo." };
+  if (!armazenamentoDisponivel()) return { ok: false, erro: "Os palpites ainda não estão abertos. Volta daqui a pouco!" };
+
+  const envio = validar(dados);
+  if (typeof envio === "string") return { ok: false, erro: envio };
+
+  const resultado = await salvarEnvio(envio);
+  if (resultado === "duplicado") return { ok: false, erro: "Esse e-mail já mandou palpites. Cada pessoa palpita uma vez." };
+  return { ok: true };
+}

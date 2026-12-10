@@ -1,6 +1,7 @@
 import type { Historia as TipoHistoria } from "@/content/tipos";
 import { Bolota, Cogumelo, Ramo } from "./Ilustracoes";
 import { Palpites } from "./Palpites";
+import { Polaroid } from "./Polaroid";
 import { Revelar } from "./Revelar";
 
 export function Historia({ historia }: { historia: TipoHistoria }) {
@@ -22,25 +23,15 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
             {mes.titulo}
           </h2>
 
-          {mes.blocos.length === 0 && mes.emBreve && (
+          {mes.momentos.length === 0 && mes.emBreve && (
             <p className="mes__em-breve" data-reveal>
               {mes.emBreve}
             </p>
           )}
 
-          {mes.blocos.map((bloco, i) =>
-            bloco.tipo === "texto" ? (
-              <p key={i} className="mes__texto" data-reveal>
-                {bloco.texto}
-              </p>
-            ) : (
-              <figure key={i} className="mes__foto" data-reveal>
-                {/* eslint-disable-next-line @next/next/no-img-element -- rota protegida por senha, não passa pelo otimizador */}
-                <img src={`/midia/${encodeURIComponent(bloco.arquivo)}`} alt={bloco.alt} loading="lazy" decoding="async" />
-                {bloco.legenda && <figcaption>{bloco.legenda}</figcaption>}
-              </figure>
-            ),
-          )}
+          {mes.momentos.map((momento, j) => (
+            <Polaroid key={momento.id} momento={momento} lado={j % 2 === 0 ? "esq" : "dir"} revelar />
+          ))}
         </section>
       ))}
 

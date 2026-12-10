@@ -1,19 +1,32 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { historiaExemplo } from "@/content/exemplo";
-import type { Historia } from "@/content/tipos";
+import { MESES } from "@/content/meses";
+import type { Historia, Momento } from "@/content/tipos";
+import { bancoConfigurado } from "./db";
+import { listarMomentos, type LinhaMomento } from "./historia-repo";
+
+export function paraMomento(linha: LinhaMomento, tituloMes: string): Momento {
+  return {
+    id: linha.id,
+    ...(linha.texto ? { texto: linha.texto } : {}),
+    ...(linha.arquivo ? { foto: { arquivo: linha.arquivo, alt: linha.alt || `Foto de ${tituloMes}` } } : {}),
+  };
+}
 
 /**
- * Lê content/historia.json (local, fora do git). Sem o arquivo, usa o exemplo
- * genérico. Depois isso passa a vir do banco, mantendo o mesmo formato.
+ * A história vem do banco (editada em /admin). Sem banco (previews da dev), mostra o exemplo genérico.
+ * Os meses são fixos no código; só os momentos vêm do banco.
  */
 export async function carregarHistoria(): Promise<Historia> {
-  try {
-    const texto = await readFile(path.join(process.cwd(), "content", "historia.json"), "utf8");
-    return JSON.parse(texto) as Historia;
-  } catch (erro) {
-    if ((erro as NodeJS.ErrnoException).code === "ENOENT") return historiaExemplo;
-    throw erro;
-  }
+  if (!bancoConfigurado()) return historiaExemplo;
+
+  const linhas = await listarMomentos();
+  return {
+    meses: MESES.map((mes) => ({
+      id: mes.id,
+      titulo: mes.titulo,
+      emBreve: "emBreve" in mes ? mes.emBreve : undefined,
+      momentos: linhas.filter((l) => l.mes === mes.id).map((l) => paraMomento(l, mes.titulo)),
+    })),
+  };
 }

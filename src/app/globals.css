@@ -219,14 +219,10 @@ img {
   line-height: 1.1;
 }
 
-.mes__texto,
 .mes__em-breve {
   margin: 0;
   width: 100%;
   max-width: var(--largura-texto);
-}
-
-.mes__em-breve {
   font-family: var(--fonte-titulo);
   font-style: italic;
   font-size: 1.5rem;
@@ -234,22 +230,110 @@ img {
   text-align: center;
 }
 
-.mes__foto {
+/* ---------- Polaroids (momentos de cada mês) ---------- */
+.mes {
+  gap: clamp(2rem, 8vw, 3rem);
+}
+
+.polaroid {
+  --polaroid-borda: clamp(0.65rem, 3.2vw, 0.9rem);
   margin: 0;
-  width: 100%;
-  max-width: var(--largura-texto);
+  width: min(88%, 26rem);
+  padding: var(--polaroid-borda) var(--polaroid-borda) 0;
+  background: #fffdf9;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgb(74 55 48 / 0.12),
+    0 10px 28px -8px rgb(74 55 48 / 0.28);
 }
 
-.mes__foto img {
-  width: 100%;
-  border-radius: 1rem;
+/* "rotate" separado de "transform": a animação de entrada mexe só no transform. */
+.polaroid--esq {
+  rotate: -2deg;
 }
 
-.mes__foto figcaption {
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
-  color: var(--cor-texto-suave);
+.polaroid--dir {
+  rotate: 1.75deg;
+}
+
+.polaroid__quadro {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--cor-fundo-alt);
+}
+
+.polaroid__quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.polaroid__exemplo {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 35%, rgb(255 255 255 / 0.55) 0 12%, transparent 13%),
+    linear-gradient(160deg, var(--cor-rosa), var(--cor-folha));
+}
+
+/* Faixa branca de baixo: altura mínima de polaroid, cresce com o texto. */
+.polaroid figcaption,
+.polaroid:not(:has(figcaption))::after {
+  min-height: clamp(3.25rem, 15vw, 4.5rem);
+}
+
+.polaroid figcaption {
+  display: grid;
+  align-content: center;
+  padding: 0.7rem 0.35rem 0.9rem;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.45;
   text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Sem legenda (só foto ou só texto): a faixa de baixo fica vazia, como na polaroid. */
+.polaroid:not(:has(figcaption))::after {
+  content: "";
+  display: block;
+}
+
+.polaroid--so-texto .polaroid__quadro {
+  /* aspect-ratio funciona como altura mínima: se o texto for longo, o quadro cresce. */
+  display: grid;
+  place-content: center;
+  overflow: visible;
+  padding: clamp(1.25rem, 7vw, 2rem);
+  background: var(--cor-fundo-alt);
+}
+
+.polaroid--so-texto p {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.polaroid--so-texto [data-tamanho="g"] p {
+  font-size: clamp(1.35rem, 6vw, 1.75rem);
+}
+
+.polaroid--so-texto [data-tamanho="m"] p {
+  font-size: clamp(1.1rem, 4.6vw, 1.3rem);
+}
+
+.polaroid--so-texto [data-tamanho="p"] p {
+  font-size: 1rem;
+}
+
+.mes:nth-of-type(even) .polaroid--so-texto .polaroid__quadro {
+  background: var(--cor-fundo);
 }
 
 /* ---------- Botão fixo ---------- */
@@ -612,4 +696,261 @@ img {
   font-size: 0.82rem;
   line-height: 1.4;
   color: var(--cor-texto-suave);
+}
+
+/* ---------- Painel admin (só o Filipe, pelo celular) ---------- */
+.admin {
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: var(--espaco) var(--espaco) 4rem;
+  display: grid;
+  gap: 0.75rem;
+  font-size: 1rem;
+}
+
+.admin--entrada,
+.admin--aviso {
+  min-height: 100dvh;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.admin__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.admin__entrar {
+  display: grid;
+  gap: 0.5rem;
+  width: min(100%, 18rem);
+}
+
+.admin__entrar input,
+.form-momento textarea,
+.form-momento input:not([type="file"]) {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--cor-fundo-alt);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--cor-texto);
+  font: inherit;
+}
+
+.form-momento textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.admin__erro {
+  margin: 0;
+  color: var(--cor-destaque-escuro);
+}
+
+.admin__erro--fixo {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 2;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.admin__topo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.admin__topo .admin__titulo {
+  margin-right: auto;
+}
+
+.admin__link {
+  color: var(--cor-destaque-escuro);
+}
+
+.admin[aria-busy="true"] {
+  cursor: progress;
+}
+
+.admin-mes {
+  border-radius: 1rem;
+  background: var(--cor-fundo-alt);
+}
+
+.admin-mes summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-mes summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-mes summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--cor-texto-suave);
+  transition: rotate 0.2s;
+}
+
+.admin-mes:not([open]) summary::after {
+  rotate: -90deg;
+}
+
+.admin-mes__titulo {
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-size: 1.35rem;
+}
+
+.admin-mes__contagem {
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+.admin-mes__lista {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 1rem;
+  list-style: none;
+}
+
+.admin-mes__novo {
+  display: block;
+  margin: 1rem;
+  width: calc(100% - 2rem);
+}
+
+.admin-mes > .form-momento {
+  margin: 1rem;
+}
+
+.admin-momento {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgb(74 55 48 / 0.1);
+}
+
+.admin-momento:has(.form-momento) {
+  grid-template-columns: 1fr;
+}
+
+.admin-momento__acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.admin-momento__acoes button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--cor-fundo);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.admin-momento__acoes button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.admin-momento__acoes button:nth-child(-n + 2) {
+  font-size: 1.15rem;
+}
+
+.admin-momento__apagar {
+  color: var(--cor-destaque-escuro) !important;
+}
+
+.polaroid--mini {
+  width: 100%;
+  max-width: 14rem;
+  justify-self: center;
+  --polaroid-borda: 0.5rem;
+}
+
+.polaroid--mini figcaption {
+  font-size: 0.85rem;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.2rem 0.5rem;
+}
+
+.polaroid--mini:not(:has(figcaption))::after {
+  min-height: 2.25rem;
+}
+
+.polaroid--mini.polaroid--so-texto .polaroid__quadro {
+  padding: 0.9rem;
+}
+
+.polaroid--mini.polaroid--so-texto p {
+  font-size: 0.85rem !important;
+}
+
+.form-momento {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--cor-fundo);
+}
+
+.form-momento__previa {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 0;
+}
+
+.form-momento__vazio {
+  margin: 0;
+  width: 100%;
+  max-width: 14rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  border: 2px dashed var(--cor-fundo-alt);
+  border-radius: 0.5rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+.form-momento__foto,
+.form-momento__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.form-momento__acoes {
+  justify-content: flex-end;
+}
+
+.botao--contorno {
+  background: #fff;
+  color: var(--cor-destaque-escuro);
+  border: 2px solid var(--cor-destaque-escuro);
 }

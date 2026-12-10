@@ -155,7 +155,8 @@ Processo proposto, **com prazo de 1 dia** para não atrasar a gráfica:
 
 - [ ] Fotos e projeto do quarto, para a identidade visual.
 - [ ] Decidir se a amiga participa.
-- [ ] **Domínio:** o Filipe ainda vai comprar. Não é bloqueio agora, mas **precisa estar definido no dia de mandar a tag para a gráfica**.
+- [x] **Domínio (decidido em 10/12/2026):** vai valer o endereço da Vercel, `https://manuela-zeta.vercel.app/`, e não será comprado domínio agora. O QR e a URL por extenso na tag usam esse endereço. **Não apagar nem renomear o projeto na Vercel**, senão as tags impressas deixam de funcionar. QR em `docs/identidade/qr/`.
+- [ ] ~~**Domínio:** o Filipe ainda vai comprar. Não é bloqueio agora, mas **precisa estar definido no dia de mandar a tag para a gráfica**.~~
 - [ ] Fotos e frases da história separadas por mês, de abril a dezembro (pode vir bagunçado, o Claude organiza).
 - [ ] Senha provisória para testes.
 - [ ] Revisar as alternativas dos palpites, depois que o Claude escrever.

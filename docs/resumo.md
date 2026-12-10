@@ -45,24 +45,13 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 
 ---
 
-## 4. Palpites: acróstico MANUELA (PROPOSTA aceita na direção, texto ainda ajustável)
+## 4. Palpites: acróstico MANUELA
 
-Critério do Filipe: **perguntas leves**, que não gerem constrangimento nem pressão. Nada de profissão, aparência ou desempenho. "Com quem vai parecer" ficou de fora para não criar climão entre as famílias.
-
-| Letra | Tema | Pergunta |
-|---|---|---|
-| **M** | Música | Qual vai ser a primeira música que ela vai pedir para repetir mil vezes? |
-| **A** | Apelido | Manu, Nuela, Lelê… qual vai pegar? |
-| **N** | Nhac | Qual vai ser a primeira comida que ela vai amar? |
-| **U** | Ursinho | Qual vai ser a "naninha": paninho, pelúcia, chupeta…? |
-| **E** | Estreia | Qual vai ser a primeira palavra? ("Lara" entra como opção) |
-| **L** | Lara | O que a irmã mais velha vai ensinar para ela primeiro? |
-| **A** | Aniversário | Qual vai ser o tema da festa de 1 ano? |
-
-- Todos os palpites se resolvem **até o 1º aniversário**, o que dá um motivo natural para mandar o "resultado do bolão".
-- A Lara aparece duas vezes, de propósito, para incluir a filha mais velha.
-- **PROPOSTA:** respostas de **múltipla escolha com "outro" opcional**, para a apuração automática funcionar. Com texto livre, a conferência teria que ser manual.
-- **PENDENTE:** Claude escreve 4 ou 5 alternativas por letra, e o Filipe corta e ajusta.
+- **Versão atual das perguntas e alternativas: [palpites.md](palpites.md)** (revisada pelo Filipe em 10/12/2026).
+- Temas: **M**úsica para dormir, **A**pelido, **N**hac (primeira comida), **U**ma palavrinha (primeira palavra), **E**ngatinhar (meses), **L**ara, **A**ndar (meses). Perguntas na 1ª pessoa.
+- Critério do Filipe: perguntas leves, sem constrangimento nem pressão. Nada de profissão, aparência ou desempenho. "Com quem vai parecer" ficou de fora.
+- Todos os palpites se resolvem até o 1º aniversário, o que dá um motivo natural para mandar o "resultado do bolão".
+- **PROPOSTA:** múltipla escolha com "outro" opcional nas perguntas de texto, para a apuração automática funcionar.
 
 ## 5. Recado em vídeo (DECIDIDO + PROPOSTA)
 

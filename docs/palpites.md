@@ -1,21 +1,27 @@
 # Palpites M-A-N-U-E-L-A: rascunho para revisão
 
-> Rascunho do Claude. **Corte, troque e acrescente à vontade.** Cada pergunta tem 4 a 6 alternativas e sempre "Outro…" (texto livre). Ordem aqui é a ordem na tela. Tudo resolve até o 1º aniversário.
+> Rascunho revisado pelo Filipe em 10/12/2026. Perguntas na 1ª pessoa, como se a Manuela falasse. Perguntas de texto têm "Outro…" (texto livre); as de meses não têm. Ordem aqui é a ordem na tela. Tudo resolve até o 1º aniversário.
 
-| Letra | Tema | Pergunta | Alternativas |
+| Letra | Tema | Pergunta (1ª pessoa) | Alternativas |
 |---|---|---|---|
-| **M** | Música | Qual vai ser a primeira música que ela vai pedir para repetir mil vezes? | Parabéns pra você · A Dona Aranha · Baby Shark · Mundo Bita · Galinha Pintadinha · Outro… |
-| **A** | Apelido | Qual apelido vai pegar? | Manu · Nuela · Lelê · Manuzinha · Mimi · Outro… |
-| **N** | Nhac | Qual vai ser a primeira comida que ela vai amar? | Banana · Abacate · Mamão · Batata-doce · Arroz e feijão · Outro… |
-| **U** | Ursinho | Qual vai ser a "naninha" dela? | Paninho · Pelúcia · Chupeta · Cobertor · Outro… |
-| **E** | Estreia | Qual vai ser a primeira palavra? | Mamãe · Painho · Lara · "Não!" · Outro… |
-| **L** | Lara | O que a Lara vai ensinar primeiro para ela? | Fazer bagunça · Fazer careta · Cantar · Dançar · Dividir os brinquedos · Outro… |
-| **A** | Aniversário | Qual vai ser o tema da festa de 1 ano? | Bosque encantado · Jardim · Fazendinha · Ursinhos · Borboletas · Outro… |
+| **M** | Música | Qual vai ser a música mais tocada para eu dormir? | Se esta rua fosse minha · Alecrim dourado · Galo da madrugada · Bicho maluco beleza · Outro… |
+| **A** | Apelido | Qual apelido vai pegar para mim? | Manu · Manuzinha · Manuzete · Tatu · Panela · Outro… |
+| **N** | Nhac | Qual vai ser a primeira comida que eu vou amar? | Banana · Mamão · Maçã · Cuscuz · Outro… |
+| **U** | **U**ma palavrinha | Qual vai ser a minha primeira palavra? | Mamãe · Papai · Lara · Manu · Pampão · Não! · Outro… |
+| **E** | **E**ngatinhar | Com quantos meses eu vou engatinhar? | 5 · 6 · 7 · 8 · 9 · Vou andar direto |
+| **L** | Lara | O que a Lara vai querer fazer sempre comigo? | Abraçar · Beijar · Dar banho · Trocar fralda · Irritar · Outro… |
+| **A** | **A**ndar | Com quantos meses eu vou dar meus primeiros passos? | 8 · 9 · 10 · 11 · 12 · Mais de 12 |
+
+Mudanças em relação ao primeiro rascunho:
+- **"Primeira palavra"** voltou e ocupa o **U** ("U" de *uma palavrinha*), no lugar do ursinho/naninha. A música ficou, já que tem pergunta e alternativas novas. Alternativa: usar o **M** ("M" de *minha primeira palavra*) e tirar a música. É só dizer.
+- **E** agora é engatinhar e o último **A** é andar. Os dois são perguntas de "quantos meses", sem "Outro…".
+- "Aniversário" (tema da festa) saiu.
 
 Pontos para olhar:
-- **"Painho"** entrou em "Estreia" porque você usou na tag. Mamãe e Painho competindo é parte da graça, mas pode gerar "climão"? Se sim, tire um dos dois.
-- **"Apelido"** é o mais aberto: o apelido que pega pode ser um que ninguém previu. Nesse caso quase todo mundo erra, e tudo bem.
-- **"Tema da festa"** com "Bosque encantado" é meio óbvio pelo quarto. Se quiser surpresa, troque por algo menos provável.
+- **Engatinhar:** se ela engatinhar com 10 meses, nenhuma alternativa acerta. Sugiro acrescentar **"Mais de 9"**.
+- **Andar:** "Mais de 12" é resolvida no 1º aniversário (se ela ainda não andou, quem marcou acertou), então tudo fecha até lá, como combinado.
+- **Primeira palavra:** pode demorar mais que os 12 meses. Se ela ainda não tiver falado, a regra sugerida é fechar no aniversário e marcar "nenhum acertou" (ou usar "Outro…" para quem arriscou algo diferente).
+- **Pampão** e **Manu** entram como palavras. Se ela disser "Manu" de si mesma, conta como Manu.
 
 ## Fluxo proposto (PROPOSTA)
 
@@ -34,7 +40,7 @@ Pontos para olhar:
 
 ## Decisões que preciso de você
 
-1. As alternativas acima: o que cortar, trocar ou incluir?
+1. Acrescentar "Mais de 9" no engatinhar? E trocar o ursinho pela palavra (U) está bom, ou prefere no lugar da música (M)?
 2. Mostrar o ranking com nomes (primeiro nome) ou só "você acertou X de 7"?
 3. Pode editar o palpite depois de enviar, ou fica fechado?
 4. Tem prêmio ou é só brincadeira? (muda o tom do texto da tela)

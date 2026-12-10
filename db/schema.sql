@@ -35,18 +35,34 @@ create table if not exists public.config (
   atualizado_em  timestamptz not null default now()
 );
 
+-- Momentos da história, mês a mês (editados em /admin). Foto + texto, só foto ou só texto.
+-- "arquivo" é o nome da foto no storage privado (bucket "historia" no Supabase).
+create table if not exists public.historia_momentos (
+  id        uuid primary key default gen_random_uuid(),
+  mes       text not null check (mes in ('abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro')),
+  ordem     integer not null,
+  texto     text check (texto is null or char_length(texto) between 1 and 600),
+  arquivo   text,
+  alt       text check (alt is null or char_length(alt) <= 200),
+  criado_em timestamptz not null default now(),
+  check (texto is not null or arquivo is not null)
+);
+
+create index if not exists historia_momentos_mes_ordem on public.historia_momentos (mes, ordem);
+
 -- Fecha a API pública.
-alter table public.palpites_envios enable row level security;
-alter table public.gabarito        enable row level security;
-alter table public.config          enable row level security;
+alter table public.palpites_envios   enable row level security;
+alter table public.gabarito          enable row level security;
+alter table public.config            enable row level security;
+alter table public.historia_momentos enable row level security;
 
 -- Os papéis anon/authenticated só existem no Supabase; num Postgres local este bloco não faz nada.
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    execute 'revoke all on public.palpites_envios, public.gabarito, public.config from anon';
+    execute 'revoke all on public.palpites_envios, public.gabarito, public.config, public.historia_momentos from anon';
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
-    execute 'revoke all on public.palpites_envios, public.gabarito, public.config from authenticated';
+    execute 'revoke all on public.palpites_envios, public.gabarito, public.config, public.historia_momentos from authenticated';
   end if;
 end $$;

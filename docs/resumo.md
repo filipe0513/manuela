@@ -43,6 +43,19 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 - Fotos comprimidas, para carregar bem no 4G da maternidade.
 - Animações de rolagem em CSS nativo (scroll-driven animations), com alternativa via IntersectionObserver. Para quem ativou "reduzir movimento" no celular, tudo aparece sem animação.
 
+### 3b. Momentos em polaroid + painel admin (DECIDIDO e implementado em 10/12/2026)
+
+- Cada mês é uma sequência de **momentos**: **foto + texto**, **só foto** ou **só texto**. Isso substitui os "blocos" livres.
+- Layout de **polaroid** (Instagram antigo), uma por vez, em coluna, levemente girada (alternando). Com foto, o texto vai na **faixa branca de baixo**, que cresce com o texto (até 600 caracteres). No momento só texto, o texto ocupa o quadrado da foto.
+- **Painel `/admin`** pelo celular, usado **só pelo Filipe** (senha em `ADMIN_PASSWORD`, cookie próprio). Permite adicionar, editar (trocar/remover foto), apagar e reordenar (↑↓). Não tem rascunho: o que é salvo aparece no site na hora, sem deploy.
+- A foto é comprimida **no próprio celular** antes do envio (1600 px, WebP) e guardada no **Supabase Storage, bucket privado `historia`**. O site mostra a foto só para quem passou pela senha (`/midia/...` redireciona para uma URL assinada de 1 h). Em desenvolvimento, as fotos ficam em `content/fotos/`.
+- Tabela `historia_momentos` em `db/schema.sql`. Os 9 meses são fixos em `src/content/meses.ts`. Os previews (sem banco) mostram o exemplo genérico.
+- **Para ligar em produção (Filipe):**
+  1. rodar o `db/schema.sql` no SQL Editor do Supabase;
+  2. criar o bucket **privado** `historia` em Storage;
+  3. cadastrar `ADMIN_PASSWORD`, `SUPABASE_URL` e `SUPABASE_SECRET_KEY` na Vercel, só em Production.
+- Ainda fora do painel: trocar a senha do site, marcar o gabarito e o e-mail de ranking.
+
 ---
 
 ## 4. Palpites: acróstico MANUELA

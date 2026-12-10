@@ -27,3 +27,11 @@ next-env.d.ts
 .DS_Store
 npm-debug.log*
 pnpm-debug.log*
+
+# Next.js
+*.pem
+.pnp.*
+/coverage
+
+# Config local das ferramentas
+/.claude/

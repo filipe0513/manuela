@@ -1,0 +1,307 @@
+/*
+ * TOKENS PROVISÓRIOS: a identidade visual (paleta, fontes, elemento gráfico)
+ * vem do quarto da Manuela. Quando fechar, só estes valores mudam.
+ */
+:root {
+  --cor-fundo: #fbf6f1;
+  --cor-fundo-alt: #f3e9e0;
+  --cor-texto: #3a2f2b;
+  --cor-texto-suave: #7a6a62;
+  --cor-destaque: #c98b7b;
+  --cor-destaque-escuro: #a46b5c;
+
+  --fonte-titulo: Georgia, "Times New Roman", serif;
+  --fonte-corpo: var(--fonte-texto), system-ui, sans-serif;
+
+  --largura-texto: 34rem;
+  --espaco: clamp(1.25rem, 5vw, 2rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cor-destaque-escuro);
+  outline-offset: 3px;
+}
+
+/* ---------- Tela de senha ---------- */
+.entrada,
+.carregando {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: var(--espaco);
+  text-align: center;
+}
+
+.entrada__selo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--cor-destaque);
+}
+
+.entrada__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 1.75rem;
+}
+
+.entrada__dica {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.entrada__form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.entrada__form input {
+  width: 7.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--cor-fundo-alt);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 1.25rem;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.entrada__form input[aria-invalid="true"] {
+  border-color: var(--cor-destaque-escuro);
+}
+
+.entrada__form button {
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--cor-destaque-escuro);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.entrada__form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.entrada__erro {
+  margin: 0;
+  max-width: 24rem;
+  color: var(--cor-destaque-escuro);
+  font-size: 1rem;
+}
+
+/* ---------- Capa ---------- */
+.capa {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: var(--espaco);
+  text-align: center;
+}
+
+.capa__selo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+}
+
+.capa__nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: clamp(4rem, 22vw, 8rem);
+  line-height: 1;
+  color: var(--cor-destaque);
+}
+
+.capa__seta {
+  margin: 2rem 0 0;
+  font-size: 1.5rem;
+  color: var(--cor-texto-suave);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .capa__seta {
+    animation: quicar 2s ease-in-out infinite;
+  }
+}
+
+@keyframes quicar {
+  50% {
+    transform: translateY(0.5rem);
+  }
+}
+
+/* ---------- Meses e palpites ---------- */
+.mes,
+.palpites {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: clamp(4rem, 14vw, 7rem) var(--espaco);
+}
+
+.mes:nth-of-type(even) {
+  background: var(--cor-fundo-alt);
+}
+
+.palpites {
+  background: var(--cor-destaque);
+  color: #fff;
+  min-height: 80dvh;
+  align-content: center;
+}
+
+.mes__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 10vw, 4rem);
+  line-height: 1.1;
+}
+
+.mes__texto,
+.mes__em-breve {
+  margin: 0;
+  width: 100%;
+  max-width: var(--largura-texto);
+}
+
+.mes__em-breve {
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.mes__foto {
+  margin: 0;
+  width: 100%;
+  max-width: var(--largura-texto);
+}
+
+.mes__foto img {
+  width: 100%;
+  border-radius: 1rem;
+}
+
+.mes__foto figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+/* ---------- Botão fixo ---------- */
+.ir-palpites {
+  position: fixed;
+  right: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--cor-texto);
+  color: var(--cor-fundo);
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.ir-palpites[data-oculto="1"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+}
+
+/* ---------- Entrada dos blocos ao rolar ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Navegadores com scroll-driven animations: só CSS. */
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: surgir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+
+  /* Plano B: a classe data-io só existe se o JS detectou que não há suporte. */
+  [data-io] [data-reveal] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  [data-io] [data-reveal][data-visivel] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

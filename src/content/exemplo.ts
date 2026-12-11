@@ -11,17 +11,31 @@ export const historiaExemplo: Historia = {
     id: mes.id,
     titulo: mes.titulo,
     emBreve: "emBreve" in mes ? mes.emBreve : undefined,
-    momentos:
+    itens:
       mes.id === "dezembro" || mes.id === "novembro"
         ? []
         : [
             {
-              id: `${mes.id}-1`,
-              texto: `Texto de exemplo de ${mes.titulo}, escrito na faixa da polaroid.`,
-              foto: { arquivo: "", alt: `Foto de exemplo de ${mes.titulo}` },
+              tipo: "momento",
+              momento: {
+                id: `${mes.id}-1`,
+                texto: `Texto de exemplo de ${mes.titulo}, escrito na faixa da polaroid.`,
+                foto: { arquivo: "", alt: `Foto de exemplo de ${mes.titulo}` },
+              },
             },
-            { id: `${mes.id}-2`, foto: { arquivo: "", alt: `Outra foto de exemplo de ${mes.titulo}` } },
-            { id: `${mes.id}-3`, texto: "Um momento só de texto também vira polaroid." },
+            {
+              tipo: "grupo",
+              grupo: {
+                id: `${mes.id}-grupo`,
+                titulo: "Grupo de exemplo",
+                momentos: [1, 2, 3, 4].map((n) => ({
+                  id: `${mes.id}-g${n}`,
+                  foto: { arquivo: "", alt: `Foto ${n} do grupo de exemplo de ${mes.titulo}` },
+                  ...(n === 1 ? { texto: "Cada foto do grupo é uma polaroid." } : {}),
+                })),
+              },
+            },
+            { tipo: "momento", momento: { id: `${mes.id}-3`, texto: "Um momento só de texto também vira polaroid." } },
           ],
   })),
 };

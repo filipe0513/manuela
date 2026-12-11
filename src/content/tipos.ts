@@ -16,7 +16,7 @@ export type Mes = {
   titulo: string;
   /** Mostrado quando o mês ainda não tem momentos (ex.: dezembro antes do parto). */
   emBreve?: string;
-  momentos: Momento[];
+  itens: Item[];
 };
 
 export type Historia = {

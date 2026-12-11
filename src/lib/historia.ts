@@ -23,11 +23,6 @@ export function paraItens(linhasDoMes: LinhaMomento[], tituloMes: string): Item[
   });
 }
 
-/** Sem a noção de grupo: os momentos de cada grupo aparecem no lugar dele. */
-export function achatar(itens: Item[]): Momento[] {
-  return itens.flatMap((item) => (item.tipo === "momento" ? [item.momento] : item.grupo.momentos));
-}
-
 /**
  * A história vem do banco (editada em /admin). Sem banco (previews da dev), mostra o exemplo genérico.
  * Os meses são fixos no código; só os momentos vêm do banco.
@@ -41,8 +36,10 @@ export async function carregarHistoria(): Promise<Historia> {
       id: mes.id,
       titulo: mes.titulo,
       emBreve: "emBreve" in mes ? mes.emBreve : undefined,
-      // Por enquanto o site mostra os momentos dos grupos soltos, em ordem; o carrossel vem depois.
-      momentos: achatar(paraItens(linhas.filter((l) => l.mes === mes.id), mes.titulo)),
+      // Grupo sem nenhum momento não aparece no site.
+      itens: paraItens(linhas.filter((l) => l.mes === mes.id), mes.titulo).filter(
+        (item) => item.tipo === "momento" || item.grupo.momentos.length > 0,
+      ),
     })),
   };
 }

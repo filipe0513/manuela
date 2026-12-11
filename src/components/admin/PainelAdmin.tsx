@@ -2,30 +2,48 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { apagarMomento, moverMomento, sairAdmin } from "@/app/admin/actions";
-import type { Momento } from "@/content/tipos";
+import {
+  apagarGrupo,
+  apagarMomento,
+  moverMomento,
+  moverParaGrupo,
+  moverParaMes,
+  sairAdmin,
+  salvarGrupo,
+  type Resultado,
+} from "@/app/admin/actions";
+import { MESES } from "@/content/meses";
+import type { Grupo, Item, Momento } from "@/content/tipos";
 import { Polaroid } from "../Polaroid";
 import { FormMomento } from "./FormMomento";
 
-type MesAdmin = { id: string; titulo: string; momentos: Momento[] };
+type MesAdmin = { id: string; titulo: string; itens: Item[] };
 
-/** "novo:<mes>" para o formulário de criar; o id do momento para editar. */
+/**
+ * O que está aberto para edição: "novo:<mes>" (momento novo), "grupo-novo:<mes>", "grupo:<id>" (renomear),
+ * "em:<grupo>" (momento novo dentro do grupo) ou o id de um momento (editar).
+ */
 type Aberto = string | null;
+
+type Pedido = { tipo: "momento"; momento: Momento } | { tipo: "grupo"; grupo: Grupo; mes: MesAdmin };
 
 export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
   const [aberto, setAberto] = useState<Aberto>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
-  const [paraApagar, setParaApagar] = useState<Momento | null>(null);
+  const [paraApagar, setParaApagar] = useState<Pedido | null>(null);
   // Abre o último mês com conteúdo (onde provavelmente vai o próximo momento).
-  const mesInicial = [...meses].reverse().find((m) => m.momentos.length > 0)?.id ?? meses[0]?.id;
+  const mesInicial = [...meses].reverse().find((m) => m.itens.length > 0)?.id ?? meses[0]?.id;
 
-  function executar(acao: () => Promise<{ ok: boolean; erro?: string }>) {
+  function executar(acao: () => Promise<Resultado>) {
     setErro(null);
+    setAviso(null);
     iniciar(async () => {
       try {
         const r = await acao();
         if (!r.ok) setErro(r.erro ?? "Algo deu errado.");
+        else if (r.aviso) setAviso(r.aviso);
       } catch {
         setErro("Algo deu errado. Recarregue a página.");
       }
@@ -34,9 +52,40 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
 
   function confirmarApagar() {
     if (!paraApagar) return;
-    const id = paraApagar.id;
+    const pedido = paraApagar;
     setParaApagar(null);
-    executar(() => apagarMomento(id));
+    executar(() => (pedido.tipo === "grupo" ? apagarGrupo(pedido.grupo.id) : apagarMomento(pedido.momento.id)));
+  }
+
+  /** Ações de um momento: subir, descer, editar, mover (de grupo ou de mês) e apagar. */
+  function acoes(momento: Momento, mes: MesAdmin, i: number, total: number, grupo?: Grupo) {
+    const gruposDoMes = mes.itens.flatMap((item) => (item.tipo === "grupo" ? [item.grupo] : []));
+    return (
+      <div className="admin-momento__acoes">
+        <button type="button" aria-label="Subir" disabled={ocupado || i === 0} onClick={() => executar(() => moverMomento(momento.id, "cima"))}>
+          ↑
+        </button>
+        <button type="button" aria-label="Descer" disabled={ocupado || i === total - 1} onClick={() => executar(() => moverMomento(momento.id, "baixo"))}>
+          ↓
+        </button>
+        <button type="button" disabled={ocupado} onClick={() => setAberto(momento.id)}>
+          Editar
+        </button>
+        <SeletorMover
+          disabled={ocupado}
+          mesAtual={mes.id}
+          grupos={gruposDoMes.filter((g) => g.id !== grupo?.id)}
+          podeSair={Boolean(grupo)}
+          aoEscolher={(valor) => {
+            if (valor.startsWith("m:")) executar(() => moverParaMes(momento.id, valor.slice(2)));
+            else executar(() => moverParaGrupo(momento.id, valor.slice(2)));
+          }}
+        />
+        <button type="button" className="admin-momento__apagar" disabled={ocupado} onClick={() => setParaApagar({ tipo: "momento", momento })}>
+          Apagar
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -56,72 +105,134 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
           {erro}
         </p>
       )}
+      {aviso && (
+        <p role="status" className="admin__aviso admin__erro--fixo">
+          {aviso}
+        </p>
+      )}
 
       {meses.map((mes) => (
         <details key={mes.id} className="admin-mes" open={mes.id === mesInicial}>
           <summary>
             <span className="admin-mes__titulo">{mes.titulo}</span>
             <span className="admin-mes__contagem">
-              {mes.momentos.length} {mes.momentos.length === 1 ? "momento" : "momentos"}
+              {mes.itens.length} {mes.itens.length === 1 ? "item" : "itens"}
             </span>
           </summary>
 
           <ol className="admin-mes__lista">
-            {mes.momentos.map((momento, i) => {
+            {mes.itens.map((item, i) => {
               const lado = i % 2 === 0 ? "esq" : "dir";
+
+              if (item.tipo === "momento") {
+                const { momento } = item;
+                return (
+                  <li key={momento.id} className="admin-momento">
+                    {aberto === momento.id ? (
+                      <FormMomento mes={mes} momento={momento} lado={lado} onFechar={() => setAberto(null)} />
+                    ) : (
+                      <>
+                        <Polaroid momento={momento} lado={lado} className="polaroid--mini" />
+                        {acoes(momento, mes, i, mes.itens.length)}
+                      </>
+                    )}
+                  </li>
+                );
+              }
+
+              const { grupo } = item;
               return (
-                <li key={momento.id} className="admin-momento">
-                  {aberto === momento.id ? (
-                    <FormMomento mes={mes} momento={momento} lado={lado} onFechar={() => setAberto(null)} />
-                  ) : (
-                    <>
-                      <Polaroid momento={momento} lado={lado} className="polaroid--mini" />
-                      <div className="admin-momento__acoes">
-                        <button
-                          type="button"
-                          aria-label="Subir"
-                          disabled={ocupado || i === 0}
-                          onClick={() => executar(() => moverMomento(momento.id, "cima"))}
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="Descer"
-                          disabled={ocupado || i === mes.momentos.length - 1}
-                          onClick={() => executar(() => moverMomento(momento.id, "baixo"))}
-                        >
-                          ↓
-                        </button>
-                        <button type="button" disabled={ocupado} onClick={() => setAberto(momento.id)}>
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          className="admin-momento__apagar"
-                          disabled={ocupado}
-                          onClick={() => setParaApagar(momento)}
-                        >
-                          Apagar
-                        </button>
-                      </div>
-                    </>
-                  )}
+                <li key={grupo.id} className="admin-grupo">
+                  <details open>
+                    <summary className="admin-grupo__topo">
+                      <span className="admin-grupo__titulo">{grupo.titulo}</span>
+                      <span className="admin-mes__contagem">
+                        {grupo.momentos.length} {grupo.momentos.length === 1 ? "momento" : "momentos"}
+                      </span>
+                    </summary>
+
+                    <div className="admin-grupo__acoes admin-momento__acoes">
+                      <button type="button" aria-label="Subir grupo" disabled={ocupado || i === 0} onClick={() => executar(() => moverMomento(grupo.id, "cima"))}>
+                        ↑
+                      </button>
+                      <button type="button" aria-label="Descer grupo" disabled={ocupado || i === mes.itens.length - 1} onClick={() => executar(() => moverMomento(grupo.id, "baixo"))}>
+                        ↓
+                      </button>
+                      <button type="button" disabled={ocupado} onClick={() => setAberto(`grupo:${grupo.id}`)}>
+                        Renomear
+                      </button>
+                      <SeletorMover
+                        disabled={ocupado}
+                        mesAtual={mes.id}
+                        grupos={[]}
+                        podeSair={false}
+                        aoEscolher={(valor) => executar(() => moverParaMes(grupo.id, valor.slice(2)))}
+                      />
+                      <button type="button" className="admin-momento__apagar" disabled={ocupado} onClick={() => setParaApagar({ tipo: "grupo", grupo, mes })}>
+                        Apagar grupo
+                      </button>
+                    </div>
+
+                    {aberto === `grupo:${grupo.id}` && (
+                      <FormGrupo
+                        titulo={grupo.titulo}
+                        rotulo="Renomear"
+                        onFechar={() => setAberto(null)}
+                        onSalvar={(titulo) => salvarGrupo({ id: grupo.id, titulo })}
+                      />
+                    )}
+
+                    <ol className="admin-mes__lista admin-grupo__lista">
+                      {grupo.momentos.map((momento, j) => {
+                        const ladoInterno = j % 2 === 0 ? "esq" : "dir";
+                        return (
+                          <li key={momento.id} className="admin-momento">
+                            {aberto === momento.id ? (
+                              <FormMomento mes={mes} momento={momento} lado={ladoInterno} onFechar={() => setAberto(null)} />
+                            ) : (
+                              <>
+                                <Polaroid momento={momento} lado={ladoInterno} className="polaroid--mini" />
+                                {acoes(momento, mes, j, grupo.momentos.length, grupo)}
+                              </>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
+
+                    {aberto === `em:${grupo.id}` ? (
+                      <FormMomento mes={mes} grupoId={grupo.id} lado={grupo.momentos.length % 2 === 0 ? "esq" : "dir"} onFechar={() => setAberto(null)} />
+                    ) : (
+                      <button type="button" className="botao botao--contorno admin-mes__novo" onClick={() => setAberto(`em:${grupo.id}`)}>
+                        ＋ momento no grupo
+                      </button>
+                    )}
+                  </details>
                 </li>
               );
             })}
           </ol>
 
-          {aberto === `novo:${mes.id}` ? (
-            <FormMomento
-              mes={mes}
-              lado={mes.momentos.length % 2 === 0 ? "esq" : "dir"}
+          {aberto === `novo:${mes.id}` && (
+            <FormMomento mes={mes} lado={mes.itens.length % 2 === 0 ? "esq" : "dir"} onFechar={() => setAberto(null)} />
+          )}
+          {aberto === `grupo-novo:${mes.id}` && (
+            <FormGrupo
+              titulo=""
+              rotulo="Criar grupo"
               onFechar={() => setAberto(null)}
+              onSalvar={(titulo) => salvarGrupo({ mes: mes.id, titulo })}
             />
-          ) : (
-            <button type="button" className="botao admin-mes__novo" onClick={() => setAberto(`novo:${mes.id}`)}>
-              ＋ momento
-            </button>
+          )}
+          {aberto !== `novo:${mes.id}` && aberto !== `grupo-novo:${mes.id}` && (
+            <div className="admin-mes__novos">
+              <button type="button" className="botao admin-mes__novo" onClick={() => setAberto(`novo:${mes.id}`)}>
+                ＋ momento
+              </button>
+              <button type="button" className="botao botao--contorno admin-mes__novo" onClick={() => setAberto(`grupo-novo:${mes.id}`)}>
+                ＋ grupo
+              </button>
+            </div>
           )}
         </details>
       ))}
@@ -136,22 +247,135 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.key === "Escape" && setParaApagar(null)}
           >
-            <h2 id="admin-modal-titulo">Apagar este momento?</h2>
-            <p>
-              {paraApagar.texto ? <strong>“{paraApagar.texto.length > 60 ? `${paraApagar.texto.slice(0, 60)}…` : paraApagar.texto}”</strong> : null}
-              {paraApagar.texto ? " " : ""}A foto também é apagada e não dá para desfazer.
-            </p>
+            {paraApagar.tipo === "grupo" ? (
+              <>
+                <h2 id="admin-modal-titulo">Apagar o grupo “{paraApagar.grupo.titulo}”?</h2>
+                <p>
+                  {paraApagar.grupo.momentos.length === 0
+                    ? "O grupo está vazio."
+                    : `${paraApagar.grupo.momentos.length === 1 ? "O momento dele" : `Os ${paraApagar.grupo.momentos.length} momentos dele`} não ${paraApagar.grupo.momentos.length === 1 ? "será apagado" : "serão apagados"}: ${paraApagar.grupo.momentos.length === 1 ? "volta solto" : "voltam soltos"} para ${paraApagar.mes.titulo}.`}
+                </p>
+              </>
+            ) : (
+              <>
+                <h2 id="admin-modal-titulo">Apagar este momento?</h2>
+                <p>
+                  {paraApagar.momento.texto ? (
+                    <strong>
+                      “{paraApagar.momento.texto.length > 60 ? `${paraApagar.momento.texto.slice(0, 60)}…` : paraApagar.momento.texto}”
+                    </strong>
+                  ) : null}
+                  {paraApagar.momento.texto ? " " : ""}A foto também é apagada e não dá para desfazer.
+                </p>
+              </>
+            )}
             <div className="admin-modal__acoes">
               <button type="button" className="botao botao--leve" autoFocus onClick={() => setParaApagar(null)}>
                 Cancelar
               </button>
               <button type="button" className="botao admin-modal__apagar" onClick={confirmarApagar}>
-                Apagar
+                {paraApagar.tipo === "grupo" ? "Apagar grupo" : "Apagar"}
               </button>
             </div>
           </div>
         </div>
       )}
     </main>
+  );
+}
+
+/** Um único seletor para mudar de grupo ou de mês. O valor é "g:<id>" (grupo; vazio = soltar) ou "m:<mês>". */
+function SeletorMover({
+  disabled,
+  mesAtual,
+  grupos,
+  podeSair,
+  aoEscolher,
+}: {
+  disabled: boolean;
+  mesAtual: string;
+  grupos: Grupo[];
+  podeSair: boolean;
+  aoEscolher: (valor: string) => void;
+}) {
+  return (
+    <select
+      className="admin-mover"
+      aria-label="Mover para…"
+      value=""
+      disabled={disabled}
+      onChange={(e) => e.target.value && aoEscolher(e.target.value)}
+    >
+      <option value="">Mover…</option>
+      {(podeSair || grupos.length > 0) && (
+        <optgroup label="Grupo">
+          {podeSair && <option value="g:">Fora do grupo</option>}
+          {grupos.map((g) => (
+            <option key={g.id} value={`g:${g.id}`}>
+              {g.titulo}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      <optgroup label="Mês">
+        {MESES.filter((m) => m.id !== mesAtual).map((m) => (
+          <option key={m.id} value={`m:${m.id}`}>
+            {m.titulo}
+          </option>
+        ))}
+      </optgroup>
+    </select>
+  );
+}
+
+function FormGrupo({
+  titulo: inicial,
+  rotulo,
+  onFechar,
+  onSalvar,
+}: {
+  titulo: string;
+  rotulo: string;
+  onFechar: () => void;
+  onSalvar: (titulo: string) => Promise<Resultado>;
+}) {
+  const [titulo, setTitulo] = useState(inicial);
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvando, iniciar] = useTransition();
+
+  function salvar(evento: React.FormEvent) {
+    evento.preventDefault();
+    setErro(null);
+    iniciar(async () => {
+      try {
+        const r = await onSalvar(titulo);
+        if (r.ok) onFechar();
+        else setErro(r.erro);
+      } catch {
+        setErro("Não consegui salvar. Tente de novo.");
+      }
+    });
+  }
+
+  return (
+    <form className="form-momento form-grupo" onSubmit={salvar}>
+      <label className="campo">
+        Título do grupo
+        <input value={titulo} maxLength={80} autoFocus placeholder="Ex.: Viagem a Sintra" onChange={(e) => setTitulo(e.target.value)} />
+      </label>
+      {erro && (
+        <p role="alert" className="admin__erro">
+          {erro}
+        </p>
+      )}
+      <div className="form-momento__acoes">
+        <button type="button" className="botao botao--leve" onClick={onFechar} disabled={salvando}>
+          Cancelar
+        </button>
+        <button type="submit" className="botao" disabled={salvando}>
+          {salvando ? "Salvando…" : rotulo}
+        </button>
+      </div>
+    </form>
   );
 }

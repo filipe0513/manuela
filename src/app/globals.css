@@ -1193,3 +1193,60 @@ img {
 .admin-modal__apagar {
   background: var(--cor-destaque);
 }
+
+.admin__aviso {
+  margin: 0;
+  color: var(--cor-texto);
+}
+
+.admin-mes__novos {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem;
+}
+
+.admin-mes__novos .admin-mes__novo {
+  margin: 0;
+  width: 100%;
+}
+
+.admin-grupo {
+  padding: 0.75rem;
+  border: 1px solid var(--cor-rosa);
+  border-radius: 0.75rem;
+  background: var(--cor-fundo-alt);
+}
+
+.admin-grupo__topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.admin-grupo__titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.15rem;
+}
+
+.admin-grupo__acoes {
+  margin: 0.75rem 0;
+}
+
+.admin-grupo__lista {
+  padding: 0;
+}
+
+.admin-grupo .form-momento {
+  margin: 0.75rem 0;
+}
+
+.admin-mover {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--cor-rosa);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 0.9rem;
+}

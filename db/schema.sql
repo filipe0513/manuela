@@ -50,6 +50,28 @@ create table if not exists public.historia_momentos (
 
 create index if not exists historia_momentos_mes_ordem on public.historia_momentos (mes, ordem);
 
+-- Grupos de fotos (carrossel). Um grupo é uma linha desta mesma tabela com "titulo" preenchido
+-- (sem texto nem foto). Os momentos de dentro apontam para ele em "grupo_id".
+-- "ordem" vale na sequência do mês para grupos e momentos soltos (grupo_id nulo),
+-- e dentro do grupo para os momentos que pertencem a ele.
+alter table public.historia_momentos add column if not exists titulo   text;
+alter table public.historia_momentos add column if not exists grupo_id uuid references public.historia_momentos (id) on delete set null;
+
+-- Troca a regra "tem texto ou foto" por: ou é momento (texto/foto), ou é grupo (só título).
+alter table public.historia_momentos drop constraint if exists historia_momentos_check;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'historia_momentos_conteudo') then
+    alter table public.historia_momentos add constraint historia_momentos_conteudo check (
+      (titulo is null and (texto is not null or arquivo is not null))
+      or (titulo is not null and char_length(titulo) between 1 and 80
+          and texto is null and arquivo is null and grupo_id is null)
+    );
+  end if;
+end $$;
+
+create index if not exists historia_momentos_grupo on public.historia_momentos (grupo_id, ordem);
+
 -- Fecha a API pública.
 alter table public.palpites_envios   enable row level security;
 alter table public.gabarito          enable row level security;

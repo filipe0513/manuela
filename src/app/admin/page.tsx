@@ -5,7 +5,7 @@ import { PainelAdmin } from "@/components/admin/PainelAdmin";
 import { MESES } from "@/content/meses";
 import { adminConfigurado, temAcessoAdmin } from "@/lib/admin";
 import { bancoConfigurado } from "@/lib/db";
-import { paraMomento } from "@/lib/historia";
+import { paraItens } from "@/lib/historia";
 import { listarMomentos } from "@/lib/historia-repo";
 
 export const metadata: Metadata = { title: "Admin · Manuela" };
@@ -40,7 +40,7 @@ async function Conteudo() {
   const meses = MESES.map((mes) => ({
     id: mes.id,
     titulo: mes.titulo,
-    momentos: linhas.filter((l) => l.mes === mes.id).map((l) => paraMomento(l, mes.titulo)),
+    itens: paraItens(linhas.filter((l) => l.mes === mes.id), mes.titulo),
   }));
   return <PainelAdmin meses={meses} />;
 }

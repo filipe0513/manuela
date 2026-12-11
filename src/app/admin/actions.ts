@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
-import { mesValido } from "@/content/meses";
+import { MESES, mesValido } from "@/content/meses";
 import { TEXTO_MAX } from "@/content/tipos";
 import { concederAdmin, encerrarAdmin, exigirAdmin, senhaAdminConfere } from "@/lib/admin";
 import { bancoConfigurado } from "@/lib/db";
@@ -10,7 +10,8 @@ import * as repo from "@/lib/historia-repo";
 import { apagarFoto, salvarFoto, storageDisponivel } from "@/lib/storage";
 
 export type EstadoEntradaAdmin = { erro: string | null };
-export type Resultado = { ok: true } | { ok: false; erro: string };
+/** `aviso` é uma mensagem curta de sucesso para o painel mostrar (ex.: para onde o item foi). */
+export type Resultado = { ok: true; aviso?: string } | { ok: false; erro: string };
 
 /** A foto chega já comprimida pelo celular (~200–400 KB). Este teto só barra exageros. */
 const FOTO_MAX_BYTES = 3.5 * 1024 * 1024;
@@ -47,6 +48,7 @@ export async function salvarMomento(dados: FormData): Promise<Resultado> {
 
   const id = String(dados.get("id") ?? "");
   const mes = String(dados.get("mes") ?? "");
+  const grupoId = String(dados.get("grupo") ?? "");
   const texto = String(dados.get("texto") ?? "").trim();
   const alt = String(dados.get("alt") ?? "").trim().slice(0, 200);
   const removerFoto = dados.get("removerFoto") === "1";
@@ -56,7 +58,12 @@ export async function salvarMomento(dados: FormData): Promise<Resultado> {
 
   const atual = id ? (UUID.test(id) ? await repo.buscarMomento(id) : null) : null;
   if (id && !atual) return { ok: false, erro: "Esse momento não existe mais. Recarregue a página." };
+  if (atual && atual.titulo !== null) return { ok: false, erro: "Isso é um grupo, não um momento." };
   if (!atual && !mesValido(mes)) return { ok: false, erro: "Mês inválido." };
+  if (!atual && grupoId) {
+    const grupo = UUID.test(grupoId) ? await repo.buscarMomento(grupoId) : null;
+    if (!grupo || grupo.titulo === null) return { ok: false, erro: "Esse grupo não existe mais. Recarregue a página." };
+  }
 
   // Foto nova: valida e sobe antes de gravar no banco.
   let fotoNova: string | null = null;
@@ -81,7 +88,7 @@ export async function salvarMomento(dados: FormData): Promise<Resultado> {
   const registro = { texto: texto || null, arquivo: arquivoFinal, alt: arquivoFinal ? alt || null : null };
   try {
     if (atual) await repo.editarMomento(atual.id, registro);
-    else await repo.criarMomento(mes as Parameters<typeof repo.criarMomento>[0], registro);
+    else await repo.criarMomento(mes as Parameters<typeof repo.criarMomento>[0], registro, grupoId || undefined);
   } catch (erro) {
     console.error("[admin] falha ao salvar momento:", erro instanceof Error ? erro.message : erro);
     if (fotoNova) await apagarFoto(fotoNova).catch(() => {});
@@ -103,6 +110,7 @@ export async function apagarMomento(id: string): Promise<Resultado> {
     refresh();
     return { ok: true };
   }
+  if (atual.titulo !== null) return { ok: false, erro: "Isso é um grupo. Use apagar grupo." };
   await repo.apagarMomento(id);
   if (atual.arquivo) await apagarFotoSemFalhar(atual.arquivo);
   refresh();
@@ -115,6 +123,59 @@ export async function moverMomento(id: string, direcao: "cima" | "baixo"): Promi
   await repo.moverMomento(id, direcao);
   refresh();
   return { ok: true };
+}
+
+const TITULO_GRUPO_MAX = 80;
+
+/** Cria (com `mes`) ou renomeia (com `id`) um grupo. */
+export async function salvarGrupo(dados: { id?: string; mes?: string; titulo: string }): Promise<Resultado> {
+  await exigirAdmin();
+  if (!bancoConfigurado()) return { ok: false, erro: "Banco não configurado neste ambiente." };
+  const titulo = String(dados.titulo ?? "").trim();
+  if (!titulo) return { ok: false, erro: "Dê um título ao grupo." };
+  if (titulo.length > TITULO_GRUPO_MAX) return { ok: false, erro: `O título passou de ${TITULO_GRUPO_MAX} caracteres.` };
+
+  if (dados.id) {
+    if (!UUID.test(dados.id)) return { ok: false, erro: "Grupo inválido." };
+    await repo.renomearGrupo(dados.id, titulo);
+  } else {
+    if (!mesValido(String(dados.mes))) return { ok: false, erro: "Mês inválido." };
+    await repo.criarGrupo(dados.mes as Parameters<typeof repo.criarGrupo>[0], titulo);
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Apaga só o grupo: os momentos dele voltam soltos para o mês. Nenhuma foto é apagada. */
+export async function apagarGrupo(id: string): Promise<Resultado> {
+  await exigirAdmin();
+  if (!UUID.test(id)) return { ok: false, erro: "Grupo inválido." };
+  await repo.apagarGrupo(id);
+  refresh();
+  return { ok: true };
+}
+
+/** `grupoId` vazio tira o momento do grupo. */
+export async function moverParaGrupo(id: string, grupoId: string): Promise<Resultado> {
+  await exigirAdmin();
+  if (!UUID.test(id) || (grupoId && !UUID.test(grupoId))) return { ok: false, erro: "Pedido inválido." };
+  const feito = await repo.moverParaGrupo(id, grupoId || null);
+  if (!feito) return { ok: false, erro: "Não deu para mover: o grupo precisa ser do mesmo mês." };
+  refresh();
+  return { ok: true };
+}
+
+export async function moverParaMes(id: string, mes: string): Promise<Resultado> {
+  await exigirAdmin();
+  if (!UUID.test(id) || !mesValido(mes)) return { ok: false, erro: "Pedido inválido." };
+  const feito = await repo.moverParaMes(id, mes);
+  if (!feito) {
+    refresh();
+    return { ok: false, erro: "Esse item não existe mais. Recarregue a página." };
+  }
+  refresh();
+  const titulo = MESES.find((m) => m.id === mes)?.titulo ?? mes;
+  return { ok: true, aviso: `Movido para ${titulo}, no fim do mês.` };
 }
 
 /** Uma foto órfã no storage não quebra nada; não vale falhar a ação por isso. */

@@ -49,6 +49,41 @@ export function Revelar() {
       limpar.push(() => observadorBotao.disconnect());
     }
 
+    // Barra com o nome do mês: aparece quando o título grande do mês já saiu da tela por cima,
+    // e some quando o mês termina. Assim, num mês comprido, dá para saber onde se está.
+    const barraMes = document.querySelector<HTMLElement>("[data-mes-fixo]");
+    const secoes = Array.from(document.querySelectorAll<HTMLElement>("section.mes"));
+    if (barraMes && secoes.length > 0) {
+      const altura = barraMes.offsetHeight;
+      let agendado = false;
+      const atualizar = () => {
+        agendado = false;
+        let titulo = "";
+        for (const secao of secoes) {
+          const caixa = secao.getBoundingClientRect();
+          const grande = secao.querySelector(".mes__titulo");
+          if (caixa.top <= 0 && caixa.bottom > altura && grande && grande.getBoundingClientRect().bottom < 0) {
+            titulo = grande.textContent ?? "";
+            break;
+          }
+        }
+        if (titulo) barraMes.textContent = titulo;
+        barraMes.dataset.visivel = titulo ? "1" : "";
+      };
+      const aoRolar = () => {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(atualizar);
+      };
+      window.addEventListener("scroll", aoRolar, { passive: true });
+      window.addEventListener("resize", aoRolar);
+      atualizar();
+      limpar.push(() => {
+        window.removeEventListener("scroll", aoRolar);
+        window.removeEventListener("resize", aoRolar);
+      });
+    }
+
     return () => limpar.forEach((fn) => fn());
   }, []);
 

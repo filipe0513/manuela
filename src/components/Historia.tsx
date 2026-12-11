@@ -59,6 +59,8 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
         <p className="fecho__nome" data-reveal>Manuela</p>
       </footer>
 
+      <div className="mes-fixo" data-mes-fixo aria-hidden="true" />
+
       <a href="#palpites" className="ir-palpites" data-ir-palpites>
         ir para os palpites ↓
       </a>

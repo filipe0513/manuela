@@ -1,6 +1,7 @@
 import type { Historia as TipoHistoria } from "@/content/tipos";
 import Link from "next/link";
 import { Bolota, Cogumelo, Ramo } from "./Ilustracoes";
+import { GrupoFotos } from "./GrupoFotos";
 import { Palpites } from "./Palpites";
 import { Polaroid } from "./Polaroid";
 import { Revelar } from "./Revelar";
@@ -24,15 +25,20 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
             {mes.titulo}
           </h2>
 
-          {mes.momentos.length === 0 && mes.emBreve && (
+          {mes.itens.length === 0 && mes.emBreve && (
             <p className="mes__em-breve" data-reveal>
               {mes.emBreve}
             </p>
           )}
 
-          {mes.momentos.map((momento, j) => (
-            <Polaroid key={momento.id} momento={momento} lado={j % 2 === 0 ? "esq" : "dir"} revelar />
-          ))}
+          {mes.itens.map((item, j) => {
+            const lado = j % 2 === 0 ? "esq" : "dir";
+            return item.tipo === "momento" ? (
+              <Polaroid key={item.momento.id} momento={item.momento} lado={lado} revelar />
+            ) : (
+              <GrupoFotos key={item.grupo.id} grupo={item.grupo} lado={lado} />
+            );
+          })}
         </section>
       ))}
 
@@ -52,6 +58,8 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
         <p className="fecho__obrigada" data-reveal>Obrigada pela visita!</p>
         <p className="fecho__nome" data-reveal>Manuela</p>
       </footer>
+
+      <div className="mes-fixo" data-mes-fixo aria-hidden="true" />
 
       <a href="#palpites" className="ir-palpites" data-ir-palpites>
         ir para os palpites ↓

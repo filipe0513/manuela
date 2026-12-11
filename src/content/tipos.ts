@@ -5,12 +5,18 @@ export type Momento = {
   foto?: { arquivo: string; alt: string };
 };
 
+/** Vários momentos reunidos sob um título (carrossel). */
+export type Grupo = { id: string; titulo: string; momentos: Momento[] };
+
+/** O que há num mês, na ordem: momentos soltos e grupos. */
+export type Item = { tipo: "momento"; momento: Momento } | { tipo: "grupo"; grupo: Grupo };
+
 export type Mes = {
   id: string;
   titulo: string;
   /** Mostrado quando o mês ainda não tem momentos (ex.: dezembro antes do parto). */
   emBreve?: string;
-  momentos: Momento[];
+  itens: Item[];
 };
 
 export type Historia = {

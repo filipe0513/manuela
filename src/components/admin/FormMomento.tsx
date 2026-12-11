@@ -10,6 +10,8 @@ type Props = {
   mes: { id: string; titulo: string };
   /** Sem momento: cria um novo no fim do mês. */
   momento?: Momento;
+  /** Cria o momento dentro deste grupo (só vale sem `momento`). */
+  grupoId?: string;
   lado: "esq" | "dir";
   onFechar: () => void;
 };
@@ -29,7 +31,7 @@ function tipoInicial(momento?: Momento): Tipo {
   return momento.foto ? "foto" : "texto";
 }
 
-export function FormMomento({ mes, momento, lado, onFechar }: Props) {
+export function FormMomento({ mes, momento, grupoId, lado, onFechar }: Props) {
   const ids = useId();
   const [tipo, setTipo] = useState<Tipo>(tipoInicial(momento));
   const [texto, setTexto] = useState(momento?.texto ?? "");
@@ -96,6 +98,7 @@ export function FormMomento({ mes, momento, lado, onFechar }: Props) {
     const dados = new FormData();
     if (momento) dados.set("id", momento.id);
     dados.set("mes", mes.id);
+    if (!momento && grupoId) dados.set("grupo", grupoId);
     dados.set("texto", textoFinal);
     if (usaFoto) dados.set("alt", alt);
     // Mudou para "só texto": a foto que existia sai do momento (e do storage).

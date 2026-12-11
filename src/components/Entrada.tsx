@@ -1,10 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { entrar, type EstadoEntrada } from "@/app/actions";
 import { Bolota, Cogumelo, Ramo } from "./Ilustracoes";
 
+/** Só dígitos, no máximo 4, com a barra depois do dia: "1212" vira "12/12". */
+function mascararData(texto: string): string {
+  const d = texto.replace(/\D/g, "").slice(0, 4);
+  return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+}
+
 export function Entrada() {
+  const [senha, setSenha] = useState("");
   const [estado, acao, enviando] = useActionState<EstadoEntrada, FormData>(entrar, { erro: null });
 
   return (
@@ -27,6 +34,8 @@ export function Entrada() {
           type="text"
           inputMode="numeric"
           autoComplete="off"
+          value={senha}
+          onChange={(e) => setSenha(mascararData(e.target.value))}
           maxLength={5}
           placeholder="dd/mm"
           required

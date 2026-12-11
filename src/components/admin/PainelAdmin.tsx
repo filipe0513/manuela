@@ -16,6 +16,7 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
   const [aberto, setAberto] = useState<Aberto>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
+  const [paraApagar, setParaApagar] = useState<Momento | null>(null);
   // Abre o último mês com conteúdo (onde provavelmente vai o próximo momento).
   const mesInicial = [...meses].reverse().find((m) => m.momentos.length > 0)?.id ?? meses[0]?.id;
 
@@ -31,9 +32,11 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
     });
   }
 
-  function apagar(momento: Momento) {
-    if (!window.confirm("Apagar este momento? A foto também é apagada e não dá para desfazer.")) return;
-    executar(() => apagarMomento(momento.id));
+  function confirmarApagar() {
+    if (!paraApagar) return;
+    const id = paraApagar.id;
+    setParaApagar(null);
+    executar(() => apagarMomento(id));
   }
 
   return (
@@ -97,7 +100,7 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
                           type="button"
                           className="admin-momento__apagar"
                           disabled={ocupado}
-                          onClick={() => apagar(momento)}
+                          onClick={() => setParaApagar(momento)}
                         >
                           Apagar
                         </button>
@@ -122,6 +125,33 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
           )}
         </details>
       ))}
+
+      {paraApagar && (
+        <div className="admin-modal" onClick={() => setParaApagar(null)}>
+          <div
+            className="admin-modal__caixa"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="admin-modal-titulo"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.key === "Escape" && setParaApagar(null)}
+          >
+            <h2 id="admin-modal-titulo">Apagar este momento?</h2>
+            <p>
+              {paraApagar.texto ? <strong>“{paraApagar.texto.length > 60 ? `${paraApagar.texto.slice(0, 60)}…` : paraApagar.texto}”</strong> : null}
+              {paraApagar.texto ? " " : ""}A foto também é apagada e não dá para desfazer.
+            </p>
+            <div className="admin-modal__acoes">
+              <button type="button" className="botao botao--leve" autoFocus onClick={() => setParaApagar(null)}>
+                Cancelar
+              </button>
+              <button type="button" className="botao admin-modal__apagar" onClick={confirmarApagar}>
+                Apagar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

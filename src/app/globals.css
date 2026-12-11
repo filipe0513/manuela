@@ -1153,3 +1153,43 @@ img {
   font-size: 0.95rem;
   text-align: center;
 }
+
+.admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco);
+  background: rgb(74 55 48 / 0.5);
+}
+
+.admin-modal__caixa {
+  width: min(100%, 24rem);
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.25);
+}
+
+.admin-modal__caixa h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+}
+
+.admin-modal__caixa p {
+  margin: 0 0 1.25rem;
+  color: var(--cor-texto-suave);
+}
+
+.admin-modal__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.admin-modal__apagar {
+  background: var(--cor-destaque);
+}

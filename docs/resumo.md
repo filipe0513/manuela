@@ -54,7 +54,7 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
   1. rodar o `db/schema.sql` no SQL Editor do Supabase;
   2. criar o bucket **privado** `historia` em Storage;
   3. cadastrar `ADMIN_PASSWORD`, `SUPABASE_URL` e `SUPABASE_SECRET_KEY` na Vercel, só em Production.
-- Ainda fora do painel: trocar a senha do site, marcar o gabarito e o e-mail de ranking.
+- Ainda fora do painel: marcar o gabarito e o e-mail de ranking.
 
 ---
 

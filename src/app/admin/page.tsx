@@ -7,6 +7,7 @@ import { adminConfigurado, temAcessoAdmin } from "@/lib/admin";
 import { bancoConfigurado } from "@/lib/db";
 import { paraItens } from "@/lib/historia";
 import { listarMomentos } from "@/lib/historia-repo";
+import { obterSenha } from "@/lib/senha";
 
 export const metadata: Metadata = { title: "Admin · Manuela" };
 
@@ -42,5 +43,5 @@ async function Conteudo() {
     titulo: mes.titulo,
     itens: paraItens(linhas.filter((l) => l.mes === mes.id), mes.titulo),
   }));
-  return <PainelAdmin meses={meses} />;
+  return <PainelAdmin meses={meses} senha={await obterSenha()} />;
 }

@@ -7,6 +7,7 @@ import { TEXTO_MAX } from "@/content/tipos";
 import { concederAdmin, encerrarAdmin, exigirAdmin, senhaAdminConfere } from "@/lib/admin";
 import { bancoConfigurado } from "@/lib/db";
 import * as repo from "@/lib/historia-repo";
+import { normalizarSenha, salvarSenha, senhaValida } from "@/lib/senha";
 import { apagarFoto, salvarFoto, storageDisponivel } from "@/lib/storage";
 
 export type EstadoEntradaAdmin = { erro: string | null };
@@ -28,6 +29,22 @@ export async function entrarAdmin(_anterior: EstadoEntradaAdmin, dados: FormData
 export async function sairAdmin(): Promise<void> {
   await encerrarAdmin();
   refresh();
+}
+
+/** Troca a senha do site (dia e mês). Quem já tinha entrado precisa digitar a nova. */
+export async function trocarSenhaSite(texto: string): Promise<Resultado> {
+  await exigirAdmin();
+  if (!bancoConfigurado()) return { ok: false, erro: "Banco não configurado neste ambiente." };
+  const senha = normalizarSenha(String(texto ?? ""));
+  if (!senhaValida(senha)) return { ok: false, erro: "Use dia e mês com 4 números, como 05/03." };
+  try {
+    await salvarSenha(senha);
+  } catch (erro) {
+    console.error("[admin] falha ao trocar a senha:", erro instanceof Error ? erro.message : erro);
+    return { ok: false, erro: "Não consegui trocar a senha. Tente de novo." };
+  }
+  refresh();
+  return { ok: true };
 }
 
 /** Confere pelos primeiros bytes que é mesmo WebP ou JPEG, sem confiar no tipo informado pelo navegador. */

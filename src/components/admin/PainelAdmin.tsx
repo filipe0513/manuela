@@ -10,6 +10,7 @@ import {
   moverParaMes,
   sairAdmin,
   salvarGrupo,
+  trocarSenhaSite,
   type Resultado,
 } from "@/app/admin/actions";
 import { MESES } from "@/content/meses";
@@ -27,7 +28,7 @@ type Aberto = string | null;
 
 type Pedido = { tipo: "momento"; momento: Momento } | { tipo: "grupo"; grupo: Grupo; mes: MesAdmin };
 
-export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
+export function PainelAdmin({ meses, senha }: { meses: MesAdmin[]; senha: string }) {
   const [aberto, setAberto] = useState<Aberto>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -110,6 +111,8 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
           {aviso}
         </p>
       )}
+
+      <SenhaSite senha={senha} />
 
       {meses.map((mes) => (
         <details key={mes.id} className="admin-mes" open={mes.id === mesInicial}>
@@ -281,6 +284,59 @@ export function PainelAdmin({ meses }: { meses: MesAdmin[] }) {
         </div>
       )}
     </main>
+  );
+}
+
+function SenhaSite({ senha }: { senha: string }) {
+  const [nova, setNova] = useState("");
+  const [retorno, setRetorno] = useState<Resultado | null>(null);
+  const [salvando, iniciar] = useTransition();
+
+  function salvar(evento: React.FormEvent) {
+    evento.preventDefault();
+    setRetorno(null);
+    iniciar(async () => {
+      try {
+        const r = await trocarSenhaSite(nova);
+        setRetorno(r);
+        if (r.ok) setNova("");
+      } catch {
+        setRetorno({ ok: false, erro: "Não consegui trocar a senha. Recarregue a página." });
+      }
+    });
+  }
+
+  return (
+    <details className="admin-mes">
+      <summary>
+        <span className="admin-mes__titulo">Senha do site</span>
+        <span className="admin-mes__contagem">
+          {senha.slice(0, 2)}/{senha.slice(2)}
+        </span>
+      </summary>
+
+      <form className="form-momento" onSubmit={salvar}>
+        <label className="campo">
+          Nova senha (dia e mês)
+          <input value={nova} inputMode="numeric" maxLength={5} placeholder="dd/mm" autoComplete="off" onChange={(e) => setNova(e.target.value)} />
+        </label>
+        {retorno && !retorno.ok && (
+          <p role="alert" className="admin__erro">
+            {retorno.erro}
+          </p>
+        )}
+        {retorno?.ok && (
+          <p role="status" className="admin__aviso">
+            Senha trocada. Já está valendo.
+          </p>
+        )}
+        <div className="form-momento__acoes">
+          <button type="submit" className="botao" disabled={salvando || !nova}>
+            {salvando ? "Salvando…" : "Trocar senha"}
+          </button>
+        </div>
+      </form>
+    </details>
   );
 }
 

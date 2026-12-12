@@ -28,6 +28,7 @@ Os tipos estão em [src/content/tipos.ts](src/content/tipos.ts).
 ## Como o acesso funciona
 
 - A senha (dia e mês, só dígitos) é conferida no servidor ([src/app/actions.ts](src/app/actions.ts)); a história nem vai no HTML antes disso.
+- A senha pode ser trocada no `/admin` (tabela `config`), valendo na hora. Sem uma salva, vale `SITE_PASSWORD`.
 - O cookie `httpOnly` é assinado e inclui a senha na assinatura: trocar a senha desloga todo mundo.
 - Fotos só saem por `/midia/[arquivo]`, que confere o cookie.
 - Indexação bloqueada em três camadas: meta `robots`, `robots.txt` e cabeçalho `X-Robots-Tag`.

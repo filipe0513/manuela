@@ -6,13 +6,14 @@ import path from "node:path";
  * Onde ficam as fotos da história.
  *
  * - Produção (SUPABASE_URL + SUPABASE_SECRET_KEY): bucket PRIVADO "historia" no Supabase Storage,
- *   acessado só pelo servidor. Quem vê a foto recebe uma URL assinada de curta duração.
+ *   acessado só pelo servidor. Quem vê a foto recebe uma URL assinada temporária.
  * - Desenvolvimento (sem essas variáveis): pasta local content/fotos (fora do git).
  * - Produção sem as variáveis: recusa. Na Vercel o disco é descartável.
  */
 const BUCKET = "historia";
 const PASTA_LOCAL = path.join(process.cwd(), "content", "fotos");
-const VALIDADE_URL_SEGUNDOS = 60 * 60;
+// Cada foto tem um nome único e nunca é sobrescrita, então o navegador pode guardá-la por dias.
+const VALIDADE_URL_SEGUNDOS = 7 * 24 * 60 * 60;
 
 /** Nomes são sempre gerados pelo servidor (uuid + extensão). Isso barra qualquer caminho estranho. */
 export const NOME_VALIDO = /^[0-9a-f-]{36}\.(webp|jpg)$/;
@@ -41,45 +42,60 @@ function conferirNome(nome: string) {
   if (!NOME_VALIDO.test(nome)) throw new Error("Nome de foto inválido");
 }
 
-export async function salvarFoto(nome: string, bytes: Uint8Array, tipo: string): Promise<void> {
+/** A miniatura (usada na história) tem o mesmo nome da foto, na pasta mini/. */
+function caminho(nome: string, mini: boolean): string {
   conferirNome(nome);
+  return mini ? `mini/${nome}` : nome;
+}
+
+export async function salvarFoto(nome: string, bytes: Uint8Array, tipo: string, mini = false): Promise<void> {
+  const objeto = caminho(nome, mini);
   const s = supabase();
   if (!s) {
     if (process.env.NODE_ENV === "production") throw new Error("Storage de fotos não configurado");
-    await mkdir(PASTA_LOCAL, { recursive: true });
-    await writeFile(path.join(PASTA_LOCAL, nome), bytes);
+    await mkdir(path.dirname(path.join(PASTA_LOCAL, objeto)), { recursive: true });
+    await writeFile(path.join(PASTA_LOCAL, objeto), bytes);
     return;
   }
-  const resposta = await fetch(`${s.url}/storage/v1/object/${BUCKET}/${nome}`, {
+  const resposta = await fetch(`${s.url}/storage/v1/object/${BUCKET}/${objeto}`, {
     method: "POST",
-    headers: { ...cabecalhos(s), "Content-Type": tipo, "Cache-Control": "max-age=31536000" },
+    // x-upsert: gerar de novo uma miniatura substitui a anterior.
+    headers: { ...cabecalhos(s), "Content-Type": tipo, "Cache-Control": "max-age=31536000", "x-upsert": "true" },
     body: Buffer.from(bytes),
   });
   if (!resposta.ok) throw new Error(`Falha ao subir foto (${resposta.status})`);
 }
 
+/** Apaga a foto e a miniatura dela. */
 export async function apagarFoto(nome: string): Promise<void> {
-  conferirNome(nome);
+  await apagarObjeto(caminho(nome, true));
+  await apagarObjeto(caminho(nome, false));
+}
+
+async function apagarObjeto(objeto: string): Promise<void> {
   const s = supabase();
   if (!s) {
-    await unlink(path.join(PASTA_LOCAL, nome)).catch((erro: NodeJS.ErrnoException) => {
+    await unlink(path.join(PASTA_LOCAL, objeto)).catch((erro: NodeJS.ErrnoException) => {
       if (erro.code !== "ENOENT") throw erro;
     });
     return;
   }
-  const resposta = await fetch(`${s.url}/storage/v1/object/${BUCKET}/${nome}`, {
+  const resposta = await fetch(`${s.url}/storage/v1/object/${BUCKET}/${objeto}`, {
     method: "DELETE",
     headers: cabecalhos(s),
   });
-  if (!resposta.ok && resposta.status !== 404) throw new Error(`Falha ao apagar foto (${resposta.status})`);
+  // O Supabase responde 400 (e não 404) para objeto que não existe: foto antiga, sem miniatura.
+  if (!resposta.ok && resposta.status !== 404 && !(await resposta.text()).includes("not_found")) {
+    throw new Error(`Falha ao apagar foto (${resposta.status})`);
+  }
 }
 
-/** Produção: URL assinada (válida por 1 h). Desenvolvimento: null, e a rota lê do disco com lerFotoLocal. */
-export async function urlAssinada(nome: string): Promise<string | null> {
-  conferirNome(nome);
+/** Produção: URL assinada (válida por 7 dias). Desenvolvimento: null, e a rota lê do disco com lerFotoLocal. */
+export async function urlAssinada(nome: string, mini = false): Promise<string | null> {
+  const objeto = caminho(nome, mini);
   const s = supabase();
   if (!s) return null;
-  const resposta = await fetch(`${s.url}/storage/v1/object/sign/${BUCKET}/${nome}`, {
+  const resposta = await fetch(`${s.url}/storage/v1/object/sign/${BUCKET}/${objeto}`, {
     method: "POST",
     headers: { ...cabecalhos(s), "Content-Type": "application/json" },
     body: JSON.stringify({ expiresIn: VALIDADE_URL_SEGUNDOS }),
@@ -89,10 +105,9 @@ export async function urlAssinada(nome: string): Promise<string | null> {
   return `${s.url}/storage/v1${signedURL}`;
 }
 
-export async function lerFotoLocal(nome: string): Promise<Buffer> {
-  conferirNome(nome);
-  return readFile(path.join(PASTA_LOCAL, nome));
+export async function lerFotoLocal(nome: string, mini = false): Promise<Buffer> {
+  return readFile(path.join(PASTA_LOCAL, caminho(nome, mini)));
 }
 
 /** Segundos que o navegador pode reaproveitar o redirecionamento (menos que a validade da URL). */
-export const CACHE_REDIRECIONAMENTO = VALIDADE_URL_SEGUNDOS - 10 * 60;
+export const CACHE_REDIRECIONAMENTO = VALIDADE_URL_SEGUNDOS - 24 * 60 * 60;

@@ -19,7 +19,21 @@ export async function obterSenha(): Promise<string> {
   return senha;
 }
 
-async function senhaDoBanco(): Promise<string | null> {
+let buscaEmAndamento: Promise<string | null> | null = null;
+
+/**
+ * Pedidos simultâneos dividem a mesma busca. A página pede mais de 100 fotos de uma vez, todas
+ * conferem a senha e há uma só conexão com o banco: uma busca por foto formava uma fila de 20 s.
+ * Nada fica guardado depois que a busca termina, então a troca de senha continua valendo na hora.
+ */
+function senhaDoBanco(): Promise<string | null> {
+  buscaEmAndamento ??= buscarSenha().finally(() => {
+    buscaEmAndamento = null;
+  });
+  return buscaEmAndamento;
+}
+
+async function buscarSenha(): Promise<string | null> {
   if (!bancoConfigurado()) return null;
   try {
     const [linha] = await db()<{ valor: string }[]>`select valor from config where chave = ${CHAVE}`;

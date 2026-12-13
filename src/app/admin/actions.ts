@@ -8,7 +8,7 @@ import { concederAdmin, encerrarAdmin, exigirAdmin, senhaAdminConfere } from "@/
 import { bancoConfigurado } from "@/lib/db";
 import * as repo from "@/lib/historia-repo";
 import { normalizarSenha, salvarSenha, senhaValida } from "@/lib/senha";
-import { apagarFoto, salvarFoto, storageDisponivel } from "@/lib/storage";
+import { apagarFoto, NOME_VALIDO, salvarFoto, storageDisponivel } from "@/lib/storage";
 
 export type EstadoEntradaAdmin = { erro: string | null };
 /** `aviso` é uma mensagem curta de sucesso para o painel mostrar (ex.: para onde o item foi). */
@@ -57,7 +57,7 @@ function extensaoDaFoto(bytes: Uint8Array): "webp" | "jpg" | null {
 
 /**
  * Cria (sem id) ou edita (com id) um momento.
- * Campos: id?, mes, texto, alt, foto (arquivo novo, opcional), removerFoto ("1").
+ * Campos: id?, mes, texto, alt, foto (arquivo novo, opcional), mini (a versão pequena dela), removerFoto ("1").
  */
 export async function salvarMomento(dados: FormData): Promise<Resultado> {
   await exigirAdmin();
@@ -97,6 +97,10 @@ export async function salvarMomento(dados: FormData): Promise<Resultado> {
       console.error("[admin] falha ao subir foto:", erro instanceof Error ? erro.message : erro);
       return { ok: false, erro: "Não consegui subir a foto. Tente de novo." };
     }
+    // Sem miniatura a história mostra a foto inteira, então uma falha aqui não impede salvar.
+    await subirMiniatura(fotoNova, dados.get("mini")).catch((erro) => {
+      console.error("[admin] falha ao subir miniatura:", erro instanceof Error ? erro.message : erro);
+    });
   }
 
   const arquivoFinal = fotoNova ?? (removerFoto ? null : (atual?.arquivo ?? null));
@@ -117,6 +121,28 @@ export async function salvarMomento(dados: FormData): Promise<Resultado> {
 
   refresh();
   return { ok: true };
+}
+
+/** Cria a miniatura de uma foto já enviada. Campos: arquivo (nome da foto), mini. */
+export async function salvarMiniatura(dados: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const arquivo = String(dados.get("arquivo") ?? "");
+  if (!NOME_VALIDO.test(arquivo)) return { ok: false, erro: "Foto inválida." };
+  try {
+    await subirMiniatura(arquivo, dados.get("mini"));
+  } catch (erro) {
+    console.error("[admin] falha ao criar miniatura:", erro instanceof Error ? erro.message : erro);
+    return { ok: false, erro: "Não consegui criar a miniatura." };
+  }
+  return { ok: true };
+}
+
+async function subirMiniatura(nome: string, mini: FormDataEntryValue | null) {
+  if (!(mini instanceof File) || mini.size === 0 || mini.size > FOTO_MAX_BYTES) throw new Error("Miniatura inválida");
+  const bytes = new Uint8Array(await mini.arrayBuffer());
+  const extensao = extensaoDaFoto(bytes);
+  if (!extensao) throw new Error("Formato de miniatura não reconhecido");
+  await salvarFoto(nome, bytes, extensao === "webp" ? "image/webp" : "image/jpeg", true);
 }
 
 export async function apagarMomento(id: string): Promise<Resultado> {

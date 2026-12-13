@@ -48,11 +48,11 @@ export function GrupoFotos({ grupo, lado }: { grupo: Grupo; lado: "esq" | "dir" 
         aria-label={`${grupo.titulo}: ver ${total === 1 ? "o momento" : `os ${total} momentos`}`}
         onClick={abrir}
       >
+        <span className="grupo__titulo">{grupo.titulo}</span>
         <span className="grupo__pilha">
           <Polaroid momento={capa} lado={lado} />
           {total > 1 && <span className="grupo__selo">+{total - 1}</span>}
         </span>
-        <span className="grupo__titulo">{grupo.titulo}</span>
         {total > 1 && <span className="grupo__contagem">{total} fotos · toque para ver</span>}
       </button>
 

@@ -1328,12 +1328,14 @@ img {
 }
 
 .grupo__titulo {
-  margin-top: 0.75rem;
+  /* Folga para as polaroids de trás, que giram e sobem um pouco. */
+  margin-bottom: 1rem;
   font-family: var(--fonte-titulo);
   font-size: 1.35rem;
 }
 
 .grupo__contagem {
+  margin-top: 0.75rem;
   font-size: 0.9rem;
   color: var(--cor-texto-suave);
 }

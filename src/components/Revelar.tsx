@@ -84,6 +84,36 @@ export function Revelar() {
       });
     }
 
+    // Fotos em lotes, um mês por vez: chegando nas últimas de um mês, o seguinte já é pedido
+    // inteiro. As fotos dentro do visualizador de grupo continuam só quando ele é aberto.
+    if (secoes.length > 0) {
+      const carregar = (secao?: HTMLElement) =>
+        secao?.querySelectorAll("img").forEach((img) => {
+          if (!img.closest("dialog")) img.loading = "eager";
+        });
+      // Mês que entra na tela (inclusive quando se pula direto para ele).
+      const noMes = new IntersectionObserver((entradas) => {
+        for (const e of entradas) if (e.isIntersecting) carregar(e.target as HTMLElement);
+      });
+      const noFim = new IntersectionObserver((entradas) => {
+        for (const e of entradas) {
+          const secao = e.target.closest<HTMLElement>("section.mes");
+          if (e.isIntersecting && secao) carregar(secoes[secoes.indexOf(secao) + 1]);
+        }
+      });
+      carregar(secoes[0]);
+      for (const secao of secoes) {
+        noMes.observe(secao);
+        Array.from(secao.querySelectorAll(":scope > .polaroid, :scope > .grupo"))
+          .slice(-2)
+          .forEach((item) => noFim.observe(item));
+      }
+      limpar.push(() => {
+        noMes.disconnect();
+        noFim.disconnect();
+      });
+    }
+
     return () => limpar.forEach((fn) => fn());
   }, []);
 

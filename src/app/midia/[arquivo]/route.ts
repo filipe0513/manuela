@@ -6,7 +6,7 @@ const TIPOS: Record<string, string> = { webp: "image/webp", jpg: "image/jpeg" };
 
 /**
  * Entrega as fotos só para quem já passou pela senha do site (ou está no painel admin).
- * Produção: redireciona para uma URL assinada do Supabase Storage, de curta duração,
+ * Produção: redireciona para uma URL assinada temporária do Supabase Storage,
  * então a foto não passa pela função da Vercel. Desenvolvimento: lê de content/fotos.
  */
 export async function GET(_req: Request, ctx: RouteContext<"/midia/[arquivo]">) {

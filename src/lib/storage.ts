@@ -6,13 +6,14 @@ import path from "node:path";
  * Onde ficam as fotos da história.
  *
  * - Produção (SUPABASE_URL + SUPABASE_SECRET_KEY): bucket PRIVADO "historia" no Supabase Storage,
- *   acessado só pelo servidor. Quem vê a foto recebe uma URL assinada de curta duração.
+ *   acessado só pelo servidor. Quem vê a foto recebe uma URL assinada temporária.
  * - Desenvolvimento (sem essas variáveis): pasta local content/fotos (fora do git).
  * - Produção sem as variáveis: recusa. Na Vercel o disco é descartável.
  */
 const BUCKET = "historia";
 const PASTA_LOCAL = path.join(process.cwd(), "content", "fotos");
-const VALIDADE_URL_SEGUNDOS = 60 * 60;
+// Cada foto tem um nome único e nunca é sobrescrita, então o navegador pode guardá-la por dias.
+const VALIDADE_URL_SEGUNDOS = 7 * 24 * 60 * 60;
 
 /** Nomes são sempre gerados pelo servidor (uuid + extensão). Isso barra qualquer caminho estranho. */
 export const NOME_VALIDO = /^[0-9a-f-]{36}\.(webp|jpg)$/;
@@ -74,7 +75,7 @@ export async function apagarFoto(nome: string): Promise<void> {
   if (!resposta.ok && resposta.status !== 404) throw new Error(`Falha ao apagar foto (${resposta.status})`);
 }
 
-/** Produção: URL assinada (válida por 1 h). Desenvolvimento: null, e a rota lê do disco com lerFotoLocal. */
+/** Produção: URL assinada (válida por 7 dias). Desenvolvimento: null, e a rota lê do disco com lerFotoLocal. */
 export async function urlAssinada(nome: string): Promise<string | null> {
   conferirNome(nome);
   const s = supabase();
@@ -95,4 +96,4 @@ export async function lerFotoLocal(nome: string): Promise<Buffer> {
 }
 
 /** Segundos que o navegador pode reaproveitar o redirecionamento (menos que a validade da URL). */
-export const CACHE_REDIRECIONAMENTO = VALIDADE_URL_SEGUNDOS - 10 * 60;
+export const CACHE_REDIRECIONAMENTO = VALIDADE_URL_SEGUNDOS - 24 * 60 * 60;

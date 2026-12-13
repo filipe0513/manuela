@@ -1,4 +1,5 @@
 import type { Momento } from "@/content/tipos";
+import { FotoAmpliavel } from "./FotoAmpliavel";
 
 /** Tamanho da letra no momento só de texto: quanto mais longo, menor, para caber no quadrado. */
 function tamanhoTexto(texto: string): "g" | "m" | "p" {
@@ -15,9 +16,13 @@ type Props = {
   srcPrevia?: string;
   className?: string;
   revelar?: boolean;
+  /** Usa a foto inteira no lugar da miniatura. */
+  grande?: boolean;
+  /** Tocar na foto abre em tela cheia. */
+  ampliavel?: boolean;
 };
 
-export function Polaroid({ momento, lado, srcPrevia, className = "", revelar = false }: Props) {
+export function Polaroid({ momento, lado, srcPrevia, className = "", revelar = false, grande = false, ampliavel = false }: Props) {
   const { foto, texto } = momento;
   const classes = `polaroid polaroid--${lado} ${className}`.trim();
   const reveal = revelar ? { "data-reveal": true } : {};
@@ -32,11 +37,14 @@ export function Polaroid({ momento, lado, srcPrevia, className = "", revelar = f
     );
   }
 
-  const src = srcPrevia ?? (foto.arquivo ? `/midia/${encodeURIComponent(foto.arquivo)}` : null);
+  const inteira = foto.arquivo ? `/midia/${encodeURIComponent(foto.arquivo)}` : null;
+  const src = srcPrevia ?? (inteira && !grande ? `${inteira}?mini` : inteira);
   return (
     <figure className={classes} {...reveal}>
       <div className="polaroid__quadro">
-        {src ? (
+        {src && ampliavel && inteira ? (
+          <FotoAmpliavel src={src} inteira={inteira} alt={foto.alt} />
+        ) : src ? (
           // eslint-disable-next-line @next/next/no-img-element -- rota protegida por senha, não passa pelo otimizador
           <img src={src} alt={foto.alt} loading="lazy" decoding="async" />
         ) : (

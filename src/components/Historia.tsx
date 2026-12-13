@@ -34,7 +34,7 @@ export function Historia({ historia }: { historia: TipoHistoria }) {
           {mes.itens.map((item, j) => {
             const lado = j % 2 === 0 ? "esq" : "dir";
             return item.tipo === "momento" ? (
-              <Polaroid key={item.momento.id} momento={item.momento} lado={lado} revelar />
+              <Polaroid key={item.momento.id} momento={item.momento} lado={lado} revelar ampliavel />
             ) : (
               <GrupoFotos key={item.grupo.id} grupo={item.grupo} lado={lado} />
             );

@@ -1441,6 +1441,57 @@ html:has(dialog.visualizador[open]) {
   height: auto;
 }
 
+.polaroid__ampliar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.polaroid--visualizador .polaroid__ampliar {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+}
+
+/* ---------- Foto em tela cheia ---------- */
+.ampliada {
+  width: 100dvw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  cursor: zoom-out;
+}
+
+.polaroid__quadro .ampliada img {
+  max-width: none;
+  max-height: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ampliada__fechar {
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+}
+
+html:has(dialog.ampliada[open]) {
+  overflow: hidden;
+}
+
 .visualizador__seta {
   position: absolute;
   top: 50%;

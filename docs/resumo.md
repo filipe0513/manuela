@@ -48,7 +48,7 @@ Visual: **moderno, bonito e suave**. A identidade visual vai ser feita antes, al
 - Cada mês é uma sequência de **momentos**: **foto + texto**, **só foto** ou **só texto**. Isso substitui os "blocos" livres.
 - Layout de **polaroid** (Instagram antigo), uma por vez, em coluna, levemente girada (alternando). Com foto, o texto vai na **faixa branca de baixo**, que cresce com o texto (até 600 caracteres). No momento só texto, o texto ocupa o quadrado da foto.
 - **Painel `/admin`** pelo celular, usado **só pelo Filipe** (senha em `ADMIN_PASSWORD`, cookie próprio). Permite adicionar, editar (trocar/remover foto), apagar e reordenar (↑↓). Não tem rascunho: o que é salvo aparece no site na hora, sem deploy.
-- A foto é comprimida **no próprio celular** antes do envio (1600 px, WebP) e guardada no **Supabase Storage, bucket privado `historia`**. O site mostra a foto só para quem passou pela senha (`/midia/...` redireciona para uma URL assinada de 7 dias, que o navegador guarda por 6). Em desenvolvimento, as fotos ficam em `content/fotos/`.
+- A foto é comprimida **no próprio celular** antes do envio (1600 px, WebP) e guardada no **Supabase Storage, bucket privado `historia`**. O site mostra a foto só para quem passou pela senha (`/midia/...` redireciona para uma URL assinada de 7 dias, que o navegador guarda por 6). Cada foto tem também uma miniatura de 800 px (pasta `mini/`), que é o que a história mostra; tocar na foto abre a inteira em tela cheia. Em desenvolvimento, as fotos ficam em `content/fotos/`.
 - Tabela `historia_momentos` em `db/schema.sql`. Os 9 meses são fixos em `src/content/meses.ts`. Os previews (sem banco) mostram o exemplo genérico.
 - **Para ligar em produção (Filipe):**
   1. rodar o `db/schema.sql` no SQL Editor do Supabase;

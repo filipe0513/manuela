@@ -79,7 +79,7 @@ export function GrupoFotos({ grupo, lado }: { grupo: Grupo; lado: "esq" | "dir" 
         <div ref={trilha} className="visualizador__trilha" onScroll={aoRolar}>
           {grupo.momentos.map((momento, i) => (
             <div key={momento.id} className="visualizador__slide" aria-hidden={i !== atual || undefined}>
-              <Polaroid momento={momento} lado="esq" className="polaroid--visualizador" />
+              <Polaroid momento={momento} lado="esq" className="polaroid--visualizador" grande ampliavel />
             </div>
           ))}
         </div>

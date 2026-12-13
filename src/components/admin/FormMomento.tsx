@@ -4,7 +4,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { salvarMomento } from "@/app/admin/actions";
 import { TEXTO_MAX, type Momento } from "@/content/tipos";
 import { Polaroid } from "../Polaroid";
-import { comprimirFoto } from "./comprimir";
+import { comprimirFoto, LADO_MINI } from "./comprimir";
 
 type Props = {
   mes: { id: string; titulo: string };
@@ -36,7 +36,7 @@ export function FormMomento({ mes, momento, grupoId, lado, onFechar }: Props) {
   const [tipo, setTipo] = useState<Tipo>(tipoInicial(momento));
   const [texto, setTexto] = useState(momento?.texto ?? "");
   const [alt, setAlt] = useState(momento?.foto && momento.foto.alt !== `Foto de ${mes.titulo}` ? momento.foto.alt : "");
-  const [fotoNova, setFotoNova] = useState<{ blob: Blob; url: string } | null>(null);
+  const [fotoNova, setFotoNova] = useState<{ blob: Blob; mini: Blob; url: string } | null>(null);
   const [removerFoto, setRemoverFoto] = useState(false);
   const [preparando, setPreparando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -70,7 +70,8 @@ export function FormMomento({ mes, momento, grupoId, lado, onFechar }: Props) {
     setPreparando(true);
     try {
       const blob = await comprimirFoto(arquivo);
-      setFotoNova({ blob, url: URL.createObjectURL(blob) });
+      const mini = await comprimirFoto(blob, LADO_MINI);
+      setFotoNova({ blob, mini, url: URL.createObjectURL(blob) });
       setRemoverFoto(false);
     } catch {
       setErro("Não consegui abrir essa foto. Tente outra.");
@@ -105,6 +106,7 @@ export function FormMomento({ mes, momento, grupoId, lado, onFechar }: Props) {
     if (removerFoto || (!usaFoto && momento?.foto)) dados.set("removerFoto", "1");
     if (usaFoto && fotoNova) {
       dados.set("foto", fotoNova.blob, fotoNova.blob.type === "image/webp" ? "foto.webp" : "foto.jpg");
+      dados.set("mini", fotoNova.mini);
     }
 
     setErro(null);

@@ -10,12 +10,14 @@ import {
   moverParaMes,
   sairAdmin,
   salvarGrupo,
+  salvarMiniatura,
   trocarSenhaSite,
   type Resultado,
 } from "@/app/admin/actions";
 import { MESES } from "@/content/meses";
 import type { Grupo, Item, Momento } from "@/content/tipos";
 import { Polaroid } from "../Polaroid";
+import { comprimirFoto, LADO_MINI } from "./comprimir";
 import { FormMomento } from "./FormMomento";
 
 type MesAdmin = { id: string; titulo: string; itens: Item[] };
@@ -113,6 +115,13 @@ export function PainelAdmin({ meses, senha }: { meses: MesAdmin[]; senha: string
       )}
 
       <SenhaSite senha={senha} />
+      <Miniaturas
+        arquivos={meses.flatMap((mes) =>
+          mes.itens
+            .flatMap((item) => (item.tipo === "momento" ? [item.momento] : item.grupo.momentos))
+            .flatMap((momento) => (momento.foto?.arquivo ? [momento.foto.arquivo] : [])),
+        )}
+      />
 
       {meses.map((mes) => (
         <details key={mes.id} className="admin-mes" open={mes.id === mesInicial}>
@@ -336,6 +345,51 @@ function SenhaSite({ senha }: { senha: string }) {
           </button>
         </div>
       </form>
+    </details>
+  );
+}
+
+/** Cria, no próprio navegador, as miniaturas das fotos enviadas antes de elas existirem. */
+function Miniaturas({ arquivos }: { arquivos: string[] }) {
+  const [andamento, setAndamento] = useState<string | null>(null);
+  const [rodando, setRodando] = useState(false);
+
+  async function criar() {
+    setRodando(true);
+    let criadas = 0;
+    let falhas = 0;
+    for (const [i, arquivo] of arquivos.entries()) {
+      setAndamento(`Foto ${i + 1} de ${arquivos.length}…`);
+      try {
+        const resposta = await fetch(`/midia/${arquivo}?mini`, { cache: "no-store" });
+        if (!resposta.ok) throw new Error(String(resposta.status));
+        // Já tem miniatura: o redirecionamento parou na pasta mini/.
+        if (new URL(resposta.url).pathname.includes("/mini/")) continue;
+        const dados = new FormData();
+        dados.set("arquivo", arquivo);
+        dados.set("mini", await comprimirFoto(await resposta.blob(), LADO_MINI));
+        if (!(await salvarMiniatura(dados)).ok) throw new Error("não salvou");
+        criadas++;
+      } catch {
+        falhas++;
+      }
+    }
+    setAndamento(`Pronto: ${criadas} criadas${falhas ? `, ${falhas} falharam (toque de novo para tentar)` : ""}.`);
+    setRodando(false);
+  }
+
+  return (
+    <details className="admin-mes">
+      <summary>
+        <span className="admin-mes__titulo">Miniaturas</span>
+      </summary>
+      <div className="form-momento">
+        <p>Versões menores das fotos, para o site abrir rápido em internet fraca. Fotos novas já ganham a delas.</p>
+        {andamento && <p role="status">{andamento}</p>}
+        <button type="button" className="botao" disabled={rodando || arquivos.length === 0} onClick={criar}>
+          {rodando ? "Criando…" : "Criar as que faltam"}
+        </button>
+      </div>
     </details>
   );
 }
